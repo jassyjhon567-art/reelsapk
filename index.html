@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reels Pro - Telegram Synced</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#07070a;
+    --card:#12121c;
+    --card2:#1a1a28;
+    --border:rgba(255,255,255,0.08);
+    --text:#f8f9fa;
+    --text-dim:#9d9dae;
+    --pink:#ff2a74;
+    --purple:#8b5cf6;
+    --blue:#3b82f6;
+    --grad: linear-gradient(135deg,#ff2a74,#8b5cf6,#3b82f6);
+    --glass: rgba(22, 22, 34, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
+  html,body{margin:0;padding:0;height:100%;background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--text);}
+
+  .phone{
+    position:relative;
+    width:390px; max-width:100vw;
+    height:844px; max-height:100vh;
+    background:var(--bg);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 20px 80px rgba(139,92,246,0.25);
+    border-radius:36px;
+    border:1px solid rgba(255,255,255,0.1);
+  }
+  @media (max-width:420px){ .phone{ width:100vw; height:100vh; border-radius:0; border:none;} }
+
+  .statusbar{
+    height:22px; min-height:22px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px; z-index:50; position:relative; background:transparent;
+  }
+
+  .screen{
+    position:absolute; inset:0; top:0; display:flex; flex-direction:column;
+    background:var(--bg);
+    transform:translateX(100%);
+    transition:transform .3s cubic-bezier(.22,.61,.36,1);
+    z-index:1;
+  }
+  .screen.active{transform:translateX(0); z-index:5;}
+
+  .screen-body{ flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .screen-body::-webkit-scrollbar{display:none;}
+
+  .bottomnav{
+    height:68px; min-height:68px; display:flex; align-items:center; justify-content:space-around;
+    background:rgba(10,10,16,0.88); border-top:1px solid var(--border); backdrop-filter:blur(20px);
+    position:relative; z-index:20; padding-bottom:8px;
+  }
+  .navbtn{ background:none;border:none; color:var(--text-dim); display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:8px 12px; transition:0.2s;}
+  .navbtn svg{width:22px;height:22px; transition: transform 0.2s;}
+  .navbtn.active{color:#fff;}
+  .navbtn.active svg{transform: scale(1.1);}
+  .navbtn .plusWrap{
+    width:42px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:var(--grad); box-shadow:0 0 15px rgba(255,42,116,0.5); transition:transform 0.2s;
+  }
+  .navbtn .plusWrap svg{width:20px;height:20px;color:#fff;stroke:#fff;}
+
+  h1,h2,h3,p{margin:0;}
+  .row{display:flex; align-items:center;}
+  .between{justify-content:space-between;}
+  .grad-text{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  #screen-home .screen-body{ padding:0; }
+  .feed{ height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; }
+  .reel{
+    position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
+    display:flex; align-items:flex-end; overflow:hidden; background:#000;
+  }
+  .reel video.bg-media, .reel img.bg-media{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .reel::after{ content:""; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 20%, transparent 50%, rgba(0,0,0,0.85) 100%); pointer-events:none;}
+
+  .feed-toptabs{
+    position:absolute; top:10px; left:0; right:0; z-index:10; display:flex; align-items:center; justify-content:center; gap:24px; padding:6px 16px;
+  }
+  .feed-toptabs .tab{color:rgba(255,255,255,0.6); font-size:15px; font-weight:700; padding-bottom:4px; position:relative; cursor:pointer;}
+  .feed-toptabs .tab.active{color:#fff;}
+  .feed-toptabs .tab.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:20px;height:3px;border-radius:3px;background:var(--pink); box-shadow: 0 0 8px var(--pink);}
+  .feed-inboxicon{position:absolute; top:8px; right:14px; z-index:11; background:rgba(0,0,0,0.35); border:none; width:34px;height:34px;border-radius:50%; display:flex;align-items:center;justify-content:center; backdrop-filter:blur(8px); cursor:pointer;}
+
+  .double-tap-heart {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+    width: 100px; height: 100px; color: var(--pink); z-index: 15; pointer-events: none;
+  }
+  .double-tap-heart.animate { animation: popHeart 0.8s ease-out forwards; }
+  @keyframes popHeart {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1) translateY(-40px); opacity: 0; }
+  }
+
+  .reel-side{ position:absolute; right:12px; bottom:95px; z-index:10; display:flex; flex-direction:column; align-items:center; gap:16px;}
+  .reel-side .avatarWrap{position:relative; margin-bottom:4px;}
+  .reel-side .avatarBtn{width:48px;height:48px;border-radius:50%; border:2px solid #fff; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.5); cursor:pointer;}
+  .reel-side .avatarBtn img{width:100%;height:100%;object-fit:cover;}
+  .reel-side .plusBadge{
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    width:20px;height:20px;border-radius:50%; background:var(--pink);
+    display:flex;align-items:center;justify-content:center; border:2px solid var(--bg);
+    cursor:pointer; transition:transform 0.2s;
+  }
+
+  .sidebtn{
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    width: 48px; height: 48px; border-radius: 50%;
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: all 0.2s;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .sidebtn svg{ width: 22px; height: 22px; stroke-width: 2; }
+  .sidebtn .count-label{ position: absolute; bottom: -16px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+  .sidebtn.liked{ background: rgba(255, 42, 116, 0.25); border-color: var(--pink); color: var(--pink); }
+  .sidebtn.liked svg{ fill: var(--pink); stroke: var(--pink); }
+  .sidebtn.saved{ background: rgba(255, 183, 3, 0.25); border-color: #ffb703; color: #ffb703; }
+  .sidebtn.saved svg{ fill: #ffb703; stroke: #ffb703; }
+
+  .reel-bottom{position:relative; z-index:6; padding:0 75px 24px 16px; width:100%;}
+  .reel-bottom .uname{font-weight:700; font-size:15px; display:flex; align-items:center; gap:6px; cursor:pointer;}
+  .reel-bottom .caption{font-size:13.5px; margin-top:6px; color:#f0f0f5; line-height:1.4;}
+  .reel-bottom .music{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:#e1e1e8; background:rgba(0,0,0,0.3); padding:4px 10px; border-radius:12px; width:fit-content; backdrop-filter:blur(6px);}
+
+  .topbar{ padding:12px 16px 8px; }
+  .searchbar{ display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px; color:var(--text-dim);}
+  .searchbar input{background:none;border:none;outline:none;color:var(--text);font-size:14px;width:100%;}
+  .hcards{display:flex; gap:10px; padding:0 16px 6px; overflow-x:auto;}
+  .hcard{position:relative; width:115px;height:145px; border-radius:16px; overflow:hidden; flex-shrink:0; cursor:pointer;}
+  .hcard img{width:100%;height:100%;object-fit:cover;}
+  .hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.8), transparent 60%);}
+  .hcard .tag{position:absolute; left:8px; bottom:24px; font-weight:700; font-size:13px; z-index:2;}
+  .hcard .views{position:absolute; left:8px; bottom:8px; font-size:10px; color:#ccc; z-index:2;}
+
+  .userrow{display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03); cursor:pointer;}
+  .userrow img{width:46px;height:46px;border-radius:50%;object-fit:cover;}
+  .userrow .uinfo{flex:1;}
+  .userrow .uinfo .n{font-weight:700; font-size:14px; display:flex; align-items:center; gap:4px;}
+  .userrow .uinfo .h{font-size:12px; color:var(--text-dim);}
+  .followbtn{border:none; border-radius:10px; padding:8px 18px; font-size:12px; font-weight:700; cursor:pointer; background:var(--grad); color:#fff; transition:0.2s;}
+  .followbtn.following{background:var(--card2); color:var(--text-dim); border:1px solid var(--border);}
+  .reelgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:0 0 10px;}
+  .reelgrid .cell{position:relative; aspect-ratio:9/14; overflow:hidden; background:#111; cursor:pointer;}
+  .reelgrid .cell img, .reelgrid .cell video{width:100%;height:100%;object-fit:cover;}
+
+  #screen-upload .screen-body{position:relative; background:#000;}
+  .upload-preview{position:relative; height:100%; overflow:hidden;}
+  .upload-preview img, .upload-preview video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .upload-close{position:absolute; top:16px; left:16px; z-index:10; color:#fff; background:rgba(0,0,0,0.4); border-radius:50%; width:36px;height:36px; display:flex;align-items:center;justify-content:center; border:none; backdrop-filter:blur(10px); cursor:pointer;}
+  .upload-rightbar{position:absolute; top:60px; right:14px; z-index:10; display:flex; flex-direction:column; gap:16px;}
+  .upload-rightbar .ubtn{color:#fff; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; font-weight:600; background:rgba(0,0,0,0.35); border:none; padding:8px; border-radius:12px; backdrop-filter:blur(8px); cursor:pointer;}
+  .recordbtn{width:76px;height:76px;border-radius:50%; border:4px solid #fff; display:flex;align-items:center;justify-content:center; background:none; cursor:pointer; position:absolute; bottom:36px; left:50%; transform:translateX(-50%);}
+  .recordbtn .dot{width:60px;height:60px;border-radius:50%; background:var(--pink); transition:0.2s;}
+  .recordbtn.recording .dot{border-radius:12px; width:34px;height:34px; background:#ff0000; animation:pulse 1s infinite alternate;}
+
+  .composer{position:absolute; inset:0; background:var(--bg); z-index:20; display:none; flex-direction:column;}
+  .composer.show{display:flex;}
+  .composer-head{display:flex; align-items:center; justify-content:space-between; padding:16px;}
+  .composer textarea{width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; color:#fff; padding:14px; font-size:14px; min-height:90px; resize:none; outline:none;}
+  .postbtn{margin:16px; border:none; border-radius:14px; padding:14px; background:var(--grad); color:#fff; font-weight:700; font-size:15px; cursor:pointer;}
+
+  .profile-topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 16px;}
+  .profile-head{display:flex; flex-direction:column; align-items:center; padding:0 16px 12px;}
+  .profile-head .avatar{width:90px;height:90px;border-radius:50%; object-fit:cover; border:3px solid var(--pink); padding:3px;}
+  .profile-head .name{margin-top:10px; font-size:18px; font-weight:800; display:flex; align-items:center; gap:6px;}
+  .profile-head .handle{color:var(--text-dim); font-size:13px;}
+  .stats{display:flex; gap:36px; margin-top:16px;}
+  .stats .stat{text-align:center;}
+  .stats .stat b{display:block; font-size:16px; font-weight:800;}
+  .stats .stat span{font-size:11px; color:var(--text-dim);}
+  .profile-actions{display:flex; gap:10px; padding:14px 16px;}
+  .bigfollow{flex:1; border:none; border-radius:12px; padding:12px; font-weight:700; font-size:14px; background:var(--grad); color:#fff; cursor:pointer;}
+  .msgbtn{width:46px;border-radius:12px; border:1px solid var(--border); background:var(--card); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+
+  .profiletabs{display:flex; border-bottom:1px solid var(--border); margin-top:10px;}
+  .profiletabs .pt{flex:1; text-align:center; padding:12px 0; color:var(--text-dim); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:700; transition:0.2s;}
+  .profiletabs .pt.active{color:#fff; border-bottom:2px solid var(--pink);}
+  .profiletabs .pt svg{width:18px; height:18px;}
+
+  .edit-modal{
+    position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:100;
+    display:none; flex-direction:column; justify-content:flex-end;
+  }
+  .edit-modal.show{ display:flex; }
+  .edit-card{
+    background:var(--card); border-top-left-radius:24px; border-top-right-radius:24px; padding:20px;
+    border-top:1px solid var(--border); max-height:90vh; overflow-y:auto;
+  }
+  .edit-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .telegram-badge{ display:inline-flex; align-items:center; gap:6px; background:rgba(59,130,246,0.15); color:var(--blue); padding:6px 12px; border-radius:12px; font-size:11px; font-weight:700; margin-bottom:16px; border:1px solid rgba(59,130,246,0.3); }
+  .avatar-edit-box{ display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:16px; }
+  .avatar-edit-box img{ width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--pink); }
+  .form-group{ margin-bottom:14px; }
+  .form-group label{ display:block; font-size:12px; font-weight:700; color:var(--text-dim); margin-bottom:6px; }
+  .form-group input{ width:100%; background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px; color:#fff; outline:none; font-size:13.5px; }
+
+  #screen-comments .screen-body{display:flex; flex-direction:column;}
+  .comment-card{
+    display:flex; gap:12px; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.03); background:rgba(255,255,255,0.01);
+  }
+  .comment-card img{width:38px;height:38px;border-radius:50%;object-fit:cover; cursor:pointer;}
+  .comment-content{flex:1;}
+  .comment-header{display:flex; align-items:center; gap:8px;}
+  .comment-user{font-weight:700; font-size:13px; color:#fff; cursor:pointer;}
+  .comment-time{font-size:11px; color:var(--text-dim);}
+  .comment-text{font-size:13.5px; margin-top:4px; line-height:1.4; color:#e1e1e8;}
+  .comment-actions{display:flex; align-items:center; gap:16px; margin-top:6px;}
+  .reply-btn{font-size:12px; font-weight:700; color:var(--purple); cursor:pointer;}
+  
+  .comment-heart-btn{
+    display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-dim); cursor:pointer; margin-left:auto;
+  }
+  .comment-heart-btn svg{ width:16px; height:16px; }
+  .comment-heart-btn.liked{ color:var(--pink); }
+  .comment-heart-btn.liked svg{ fill:var(--pink); stroke:var(--pink); }
+
+  .commentinput{display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--border); background:var(--bg);}
+  .commentinput input{flex:1; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:10px 16px; color:#fff; outline:none; font-size:13.5px;}
+  .commentinput button{background:var(--grad); border:none; width:38px;height:38px;border-radius:50%; display:flex;align-items:center;justify-content:center; color:#fff; cursor:pointer;}
+
+  .chat-header{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--bg); }
+  .chat-header img{ width:38px; height:38px; border-radius:50%; object-fit:cover; cursor:pointer; }
+  .chat-header .u-details{ flex:1; cursor:pointer; }
+  .chat-header .u-name{ font-weight:700; font-size:14px; }
+  .chat-header .u-status{ font-size:11px; color:#10b981; }
+
+  .chat-messages{ flex:1; padding:16px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+  .msg-bubble{ max-width:75%; padding:10px 14px; border-radius:18px; font-size:13.5px; line-height:1.4; position:relative; }
+  .msg-bubble.me{ background:var(--grad); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .msg-bubble.them{ background:var(--card); color:#f0f0f5; align-self:flex-start; border-bottom-left-radius:4px; border:1px solid var(--border); }
+  .msg-meta{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font-size:10px; opacity:0.8; margin-top:4px; }
+  .read-status{ display:inline-flex; color:#38bdf8; font-weight:bold; }
+
+  .chat-inputbar{ display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--border); background:var(--bg); }
+  .chat-inputbar input{ flex:1; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:10px 16px; color:#fff; outline:none; font-size:13.5px; }
+  .chat-inputbar button{ background:var(--grad); border:none; width:38px; height:38px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px); z-index:100; opacity:0; pointer-events:none; transition:opacity 0.25s; display:flex; align-items:flex-end; }
+  .modal-overlay.show{ opacity:1; pointer-events:auto; }
+  .share-sheet{ width:100%; background:var(--card); border-top-left-radius:24px; border-top-right-radius:24px; padding:20px; border-top:1px solid var(--border); transform:translateY(100%); transition:transform 0.3s; }
+  .modal-overlay.show .share-sheet{ transform:translateY(0); }
+  .share-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:16px; text-align:center; }
+  .share-item{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); cursor:pointer; }
+  .share-icon{ width:50px; height:50px; border-radius:50%; background:var(--card2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:#fff; }
+
+  .setting-item{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:14px; }
+  .switch{ position:relative; display:inline-block; width:44px; height:24px; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; cursor:pointer; inset:0; background-color:var(--card2); transition:.3s; border-radius:24px; border:1px solid var(--border); }
+  .slider:before{ position:absolute; content:""; height:18px; width:18px; left:2px; bottom:2px; background-color:white; transition:.3s; border-radius:50%; }
+  input:checked + .slider{ background-color:var(--pink); }
+  input:checked + .slider:before{ transform:translateX(20px); }
+
+  .backarrow{background:none;border:none;color:var(--text); display:flex; cursor:pointer; padding:4px;}
+  .headerbar{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px;}
+  .headerbar h2{font-size:18px; font-weight:800;}
+  .toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:rgba(20,20,32,0.95); border:1px solid var(--border); color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; font-weight:600; z-index:999; opacity:0; pointer-events:none; transition:.25s; box-shadow:0 10px 25px rgba(0,0,0,0.5);}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-5px);}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+  <div class="statusbar"></div>
+
+  <!-- SCREEN 1: HOME FEED -->
+  <div class="screen active" id="screen-home">
+    <div class="screen-body">
+      <div class="feed-toptabs">
+        <div class="tab" onclick="switchFeedTab('following', this)">Following</div>
+        <div class="tab active" onclick="switchFeedTab('foryou', this)">For You</div>
+      </div>
+      <button class="feed-inboxicon" onclick="go('inbox')" aria-label="Inbox">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </button>
+      <div class="feed" id="feed">
+        <div style="text-align:center; padding-top:120px; color:var(--text-dim);">রিলস লোড হচ্ছে...</div>
+      </div>
+    </div>
+    <div class="bottomnav" id="nav-home"></div>
+  </div>
+
+  <!-- SCREEN 2: SEARCH -->
+  <div class="screen" id="screen-search">
+    <div class="screen-body">
+      <div class="topbar">
+        <div class="searchbar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input placeholder="Search users or hashtags" oninput="filterSearch(this.value)">
+        </div>
+      </div>
+      
+      <div style="padding:10px 16px 4px; font-weight:800; font-size:14px;">Trending Hashtags</div>
+      <div class="hcards" id="hcards"></div>
+
+      <div style="padding:14px 16px 4px; font-weight:800; font-size:14px;">Suggested Creators</div>
+      <div id="suggestedusers"></div>
+
+      <div style="padding:14px 16px 6px; font-weight:800; font-size:14px;">Popular Reels</div>
+      <div class="reelgrid" id="trendinggrid"></div>
+    </div>
+    <div class="bottomnav" id="nav-search"></div>
+  </div>
+
+  <!-- SCREEN 3: UPLOAD VIDEO -->
+  <div class="screen" id="screen-upload">
+    <div class="screen-body">
+      <div class="upload-preview" id="uploadPreviewBox">
+        <img id="uploadPreviewImg" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80" alt="camera preview">
+        <video id="uploadPreviewVid" style="display:none;" loop playsinline muted></video>
+        
+        <button class="upload-close" onclick="go('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        
+        <div class="upload-rightbar">
+          <button class="ubtn" onclick="triggerFileSelect()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload File</button>
+          <button class="ubtn" onclick="toast('Camera Flipped')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Flip</button>
+          <button class="ubtn" onclick="toast('Speed 1x')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Speed</button>
+        </div>
+
+        <button class="recordbtn" id="recordbtn" onclick="openComposer()"><div class="dot"></div></button>
+        <input type="file" id="realFileInput" accept="video/*" style="display:none;" onchange="handleFileSelected(this)">
+      </div>
+
+      <div class="composer" id="composer">
+        <div class="composer-head">
+          <button class="backarrow" onclick="closeComposer()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <h3 style="font-size:16px;font-weight:800;">Create Reel</h3>
+          <div style="width:22px"></div>
+        </div>
+        <div style="padding:16px;">
+          <textarea id="captionInput" placeholder="Write a caption... #trending"></textarea>
+        </div>
+        <button class="postbtn" id="publishBtn" onclick="publishReelToServer()">Publish Reel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: NOTIFICATIONS -->
+  <div class="screen" id="screen-notifications">
+    <div class="headerbar">
+      <button class="backarrow" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <h2>Notifications</h2>
+      <div></div>
+    </div>
+    <div class="screen-body" id="notiflist"></div>
+    <div class="bottomnav" id="nav-notif"></div>
+  </div>
+
+  <!-- SCREEN 5: USER PROFILE -->
+  <div class="screen" id="screen-profile">
+    <div class="screen-body">
+      <div class="profile-topbar">
+        <button class="backarrow" onclick="go('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <button class="backarrow" onclick="go('settings')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.36.62.99 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="profile-head" id="profileHeader"></div>
+      <div class="profile-actions" id="profileActions"></div>
+      
+      <div class="profiletabs" id="profileTabsContainer">
+        <div class="pt active" id="pt-uploads" onclick="switchProfileTab('uploads', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Uploads</span>
+        </div>
+        <div class="pt" id="pt-liked" onclick="switchProfileTab('liked', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
+          <span>Liked</span>
+        </div>
+        <div class="pt" id="pt-saved" onclick="switchProfileTab('saved', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          <span>Saved</span>
+        </div>
+      </div>
+
+      <div class="reelgrid" id="profilegrid"></div>
+    </div>
+    <div class="bottomnav" id="nav-profile"></div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="edit-modal" id="editProfileModal">
+    <div class="edit-card">
+      <div class="edit-header">
+        <h3 style="font-size:16px; font-weight:800;">Edit Profile</h3>
+        <button class="backarrow" onclick="closeEditProfile()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <div class="telegram-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.97 9.28c-.15.68-.55.84-1.12.52l-3.01-2.22-1.45 1.4c-.16.16-.3.3-.61.3l.22-3.05 5.56-5.02c.24-.22-.05-.34-.37-.13l-6.87 4.33-2.96-.92c-.64-.2-.65-.64.13-.95l11.57-4.46c.53-.19 1 .13.88.92z"/></svg>
+        Telegram WebApp Storage Synced
+      </div>
+
+      <div class="avatar-edit-box">
+        <img id="editAvatarPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80">
+        <span style="font-size:11px; color:var(--purple); font-weight:700; cursor:pointer;" onclick="changeAvatarPreset()">Change Profile Photo</span>
+      </div>
+
+      <div class="form-group">
+        <label>Name (Telegram ID Name)</label>
+        <input id="editNameInput" placeholder="Enter Name">
+      </div>
+      <div class="form-group">
+        <label>Username (Handle)</label>
+        <input id="editHandleInput" placeholder="@username">
+      </div>
+      <div class="form-group">
+        <label>Bio</label>
+        <input id="editBioInput" placeholder="Enter your bio">
+      </div>
+      <div class="form-group">
+        <label>Profile Picture URL</label>
+        <input id="editAvatarUrl" placeholder="Image URL">
+      </div>
+
+      <button class="postbtn" style="margin:10px 0 0 0; width:100%;" onclick="saveEditProfile()">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- COMMENTS SCREEN -->
+  <div class="screen" id="screen-comments">
+    <div class="headerbar">
+      <button class="backarrow" onclick="go('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h2 id="commentCount">Comments</h2>
+      <div></div>
+    </div>
+    <div class="screen-body" id="commentslist"></div>
+    <div class="commentinput">
+      <input id="commentInputBox" placeholder="Add a comment...">
+      <button onclick="addComment()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- INBOX & CHAT SCREEN -->
+  <div class="screen" id="screen-inbox">
+    <div class="headerbar">
+      <button class="backarrow" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <h2>Inbox Messages</h2>
+      <div style="width:20px"></div>
+    </div>
+    <div class="screen-body" id="chatlist"></div>
+    <div class="bottomnav" id="nav-inbox"></div>
+  </div>
+
+  <div class="screen" id="screen-chatview">
+    <div class="chat-header" id="chatHeader"></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-inputbar">
+      <input id="chatInputBox" placeholder="Send a message...">
+      <button onclick="sendChatMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- SETTINGS SCREEN -->
+  <div class="screen" id="screen-settings">
+    <div class="headerbar">
+      <button class="backarrow" onclick="go('profile')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <h2>Settings</h2>
+      <div></div>
+    </div>
+    <div class="screen-body">
+      <div style="padding:12px 16px; color:var(--text-dim); font-size:12px; font-weight:700;">PREFERENCES</div>
+      <div class="setting-item">
+        <span>Push Notifications</span>
+        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <span>Private Account</span>
+        <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <span>Save Reels to Gallery</span>
+        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+      
+      <div style="padding:20px 16px;">
+        <button class="postbtn" style="margin:0; width:100%; background:rgba(255,42,116,0.15); border:1px solid var(--pink); color:var(--pink);" onclick="toast('Logged out successfully')">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE SHEET MODAL -->
+  <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
+    <div class="share-sheet">
+      <h3 style="font-size:16px; font-weight:700; text-align:center;">Share Reel To</h3>
+      <div class="share-grid">
+        <div class="share-item" onclick="execShare('Copy Link')">
+          <div class="share-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div>
+          <span>Copy Link</span>
+        </div>
+        <div class="share-item" onclick="execShare('WhatsApp')">
+          <div class="share-icon" style="background:#25D366; color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg></div>
+          <span>WhatsApp</span>
+        </div>
+        <div class="share-item" onclick="execShare('Direct Message')">
+          <div class="share-icon" style="background:var(--grad);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+          <span>Message</span>
+        </div>
+        <div class="share-item" onclick="execShare('More')">
+          <div class="share-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div>
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+</div>
+
+<script>
+// 🔴 আপনার Render.com এর ব্যাকএন্ড সার্ভার লিংক এখানে বসাবেন
+const BACKEND_URL = "https://your-bot-server.onrender.com";
+
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const USERS = {
+  'me': { id:'me', name: "My Profile", handle: "@myusername", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80", bio: "Creating content & enjoying life ✨", followers: 1540, following: 320, likes: "24.5K", isFollowing: false },
+  'jessicaalba': { id:'jessicaalba', name: "Jessica Alba", handle: "@jessicaalba", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&q=80", bio: "Live your life & enjoy every moment ✨", followers: 1200000, following: 129, likes: "45.6M", isFollowing: false },
+  'dustinw': { id:'dustinw', name: "Dustin W.", handle: "@dustinw", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80", bio: "Traveler & Filmmaker 📸", followers: 45200, following: 210, likes: "1.2M", isFollowing: true }
+};
+
+let REELS = [];
+let selectedVideoFile = null;
+
+const COMMENTS_DATA = {
+  1: [
+    { userId: 'dustinw', text: "Amazing shot! 🔥", time: "2m ago", likes: 32, liked: false }
+  ]
+};
+
+const CHATS = {
+  'jessicaalba': [
+    { sender: 'them', text: "Hey! Loved your recent reel 🔥", time: "10:30 AM", read: true },
+    { sender: 'me', text: "Thank you so much Jessica!", time: "10:32 AM", read: true }
+  ]
+};
+
+let currentFeedTab = 'foryou';
+let activeProfileUserId = 'me';
+let activeProfileTab = 'uploads';
+let activeChatUserId = null;
+let activeShareReelId = null;
+
+function fmt(n){ if(!n) return '0'; if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return n; }
+
+const NAV_ICONS = {
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  notif: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`
+};
+
+const NAV_ITEMS = [
+  {key:'home', icon:'home'},
+  {key:'search', icon:'search'},
+  {key:'upload', icon:'plus', isPlus:true},
+  {key:'notifications', icon:'notif'},
+  {key:'profile', icon:'profile'}
+];
+
+function renderNav(containerId, activeKey){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = NAV_ITEMS.map(it => {
+    if(it.isPlus){
+      return `<button class="navbtn" onclick="go('upload')"><span class="plusWrap">${NAV_ICONS.plus}</span></button>`;
+    }
+    const clickHandler = it.key==='profile' ? `openProfile('me')` : `go('${it.key}')`;
+    return `<button class="navbtn ${activeKey===it.key?'active':''}" onclick="${clickHandler}">${NAV_ICONS[it.icon]}</button>`;
+  }).join('');
+}
+
+['nav-home','nav-search','nav-notif','nav-profile','nav-inbox'].forEach(id=>{
+  const map = {'nav-home':'home','nav-search':'search','nav-notif':'notifications','nav-profile':'profile','nav-inbox':null};
+  renderNav(id, map[id]);
+});
+
+async function initApp() {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/sync-user`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-telegram-init-data': tg.initData
+      }
+    });
+    const data = await res.json();
+    if(data.success && data.user) {
+      USERS['me'].name = data.user.displayName;
+      USERS['me'].handle = data.user.username;
+      USERS['me'].avatar = data.user.avatar || USERS['me'].avatar;
+    }
+    loadFeedFromServer();
+  } catch(e) {
+    console.error("User Sync Error:", e);
+    loadFeedFromServer();
+  }
+}
+
+async function loadFeedFromServer() {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/feed`, {
+      headers: { 'x-telegram-init-data': tg.initData }
+    });
+    const data = await res.json();
+
+    if(data.success && data.reels.length > 0) {
+      REELS = data.reels.map(r => ({
+        id: r.reelId,
+        userId: r.ownerId === String(tg.initDataUnsafe?.user?.id) ? 'me' : 'jessicaalba',
+        videoUrl: r.videoUrl,
+        caption: r.caption,
+        music: `Original Sound - ${r.ownerName || 'User'}`,
+        likes: r.likesCount || 0,
+        liked: false,
+        saved: false
+      }));
+    }
+    renderFeed();
+    renderSearch();
+  } catch(e) {
+    console.error("Feed Fetch Error:", e);
+    renderFeed();
+  }
+}
+
+function go(screenId){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+}
+
+function switchFeedTab(tabName, el){
+  currentFeedTab = tabName;
+  document.querySelectorAll('.feed-toptabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderFeed();
+}
+
+function renderFeed(){
+  const feed = document.getElementById('feed');
+  let displayedReels = REELS;
+
+  if(displayedReels.length === 0){
+    feed.innerHTML = `<div style="text-align:center; padding:120px 20px; color:var(--text-dim);">এখনও কোনো রিলস আপলোড হয়নি। আপনার প্রথম রিলসটি আপলোড করুন!</div>`;
+    return;
+  }
+
+  feed.innerHTML = displayedReels.map(r => {
+    const user = USERS[r.userId] || { name: 'User', handle: '@user', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80' };
+    return `
+    <div class="reel" data-id="${r.id}">
+      <video class="bg-media" src="${r.videoUrl}" loop playsinline onclick="toggleVideoPlay(this)"></video>
+      <div class="double-tap-heart" id="pop-heart-${r.id}">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      
+      <div class="reel-side">
+        <div class="avatarWrap">
+          <div class="avatarBtn" onclick="openProfile('${user.id}')"><img src="${user.avatar}"></div>
+        </div>
+
+        <button class="sidebtn ${r.liked?'liked':''}" onclick="toggleLike('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
+          <span class="count-label">${fmt(r.likes)}</span>
+        </button>
+
+        <button class="sidebtn" onclick="openComments('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span class="count-label">${(COMMENTS_DATA[r.id]||[]).length}</span>
+        </button>
+
+        <button class="sidebtn" onclick="openShareModal('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span class="count-label">Share</span>
+        </button>
+
+        <button class="sidebtn ${r.saved?'saved':''}" onclick="toggleSaveReel('${r.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        </button>
+      </div>
+
+      <div class="reel-bottom">
+        <div class="uname" onclick="openProfile('${user.id}')">${user.handle} <svg width="13" height="13" viewBox="0 0 24 24" fill="#3b82f6"><circle cx="12" cy="12" r="10"/></svg></div>
+        <div class="caption">${r.caption}</div>
+        <div class="music"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> ${r.music}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  setupObserver();
+}
+
+function setupObserver() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const vid = entry.target.querySelector('video');
+      if(vid) {
+        if(entry.isIntersecting) vid.play().catch(()=>{});
+        else vid.pause();
+      }
+    });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll('.reel').forEach(r => observer.observe(r));
+}
+
+function toggleVideoPlay(vid) { vid.paused ? vid.play() : vid.pause(); }
+
+function toggleLike(reelId){
+  const r = REELS.find(x => x.id === reelId);
+  if(!r) return;
+  r.liked = !r.liked;
+  r.likes += r.liked ? 1 : -1;
+  renderFeed();
+}
+
+function toggleSaveReel(reelId){
+  const r = REELS.find(x => x.id === reelId);
+  if(!r) return;
+  r.saved = !r.saved;
+  toast(r.saved ? 'Reel Saved' : 'Removed from Saved');
+  renderFeed();
+}
+
+function triggerFileSelect() {
+  document.getElementById('realFileInput').click();
+}
+
+function handleFileSelected(input) {
+  if(input.files[0]) {
+    selectedVideoFile = input.files[0];
+    const url = URL.createObjectURL(selectedVideoFile);
+    
+    const previewImg = document.getElementById('uploadPreviewImg');
+    const previewVid = document.getElementById('uploadPreviewVid');
+    
+    previewImg.style.display = 'none';
+    previewVid.style.display = 'block';
+    previewVid.src = url;
+    previewVid.play();
+
+    toast('Video File Selected!');
+  }
+}
+
+function openComposer(){ 
+  if(!selectedVideoFile) {
+    return triggerFileSelect();
+  }
+  document.getElementById('composer').classList.add('show'); 
+}
+
+function closeComposer(){ document.getElementById('composer').classList.remove('show'); }
+
+async function publishReelToServer(){
+  const caption = document.getElementById('captionInput').value.trim() || "New Reel!";
+  const btn = document.getElementById('publishBtn');
+
+  if(!selectedVideoFile) {
+    return toast('Please select a video file first');
+  }
+
+  const formData = new FormData();
+  formData.append('video', selectedVideoFile);
+  formData.append('caption', caption);
+
+  btn.disabled = true;
+  btn.textContent = 'Uploading to Telegram...';
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/upload`, {
+      method: 'POST',
+      headers: { 'x-telegram-init-data': tg.initData },
+      body: formData
+    });
+    const data = await res.json();
+    if(data.success) {
+      toast('Reel Published Successfully!');
+      document.getElementById('captionInput').value = '';
+      selectedVideoFile = null;
+      closeComposer();
+      go('home');
+      loadFeedFromServer();
+    } else {
+      toast('Upload failed: ' + data.error);
+    }
+  } catch(e) {
+    toast('Upload error!');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Publish Reel';
+  }
+}
+
+function openProfile(userId){
+  activeProfileUserId = userId;
+  const u = USERS[userId] || USERS['me'];
+
+  document.getElementById('profileHeader').innerHTML = `
+    <img class="avatar" src="${u.avatar}">
+    <div class="name">${u.name} <svg width="15" height="15" viewBox="0 0 24 24" fill="#3b82f6"><circle cx="12" cy="12" r="10"/></svg></div>
+    <div class="handle">${u.handle}</div>
+    <div style="font-size:12px; color:#d0d0dc; margin-top:6px;">${u.bio || ''}</div>
+    <div class="stats">
+      <div class="stat"><b>${u.following}</b><span>Following</span></div>
+      <div class="stat"><b>${fmt(u.followers)}</b><span>Followers</span></div>
+      <div class="stat"><b>${u.likes}</b><span>Likes</span></div>
+    </div>
+  `;
+
+  document.getElementById('profileActions').innerHTML = userId === 'me' ? `
+    <button class="bigfollow" style="background:var(--card); border:1px solid var(--border);" onclick="openEditProfile()">Edit Profile</button>
+  ` : `
+    <button class="bigfollow" onclick="toast('Followed')">Follow</button>
+  `;
+
+  renderProfileGrid();
+  go('profile');
+}
+
+function switchProfileTab(tabName, el){
+  activeProfileTab = tabName;
+  document.querySelectorAll('.profiletabs .pt').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderProfileGrid();
+}
+
+function renderProfileGrid(){
+  const container = document.getElementById('profilegrid');
+  if(REELS.length === 0){
+    container.innerHTML = `<div style="grid-column:span 3; text-align:center; padding:40px 20px; color:var(--text-dim); font-size:13px;">No uploads yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = REELS.map(r => `
+    <div class="cell" onclick="go('home')"><video src="${r.videoUrl}"></video></div>
+  `).join('');
+}
+
+function openShareModal(reelId){
+  activeShareReelId = reelId;
+  document.getElementById('shareModal').classList.add('show');
+}
+function closeShareModal(e){
+  if(e.target === document.getElementById('shareModal')){
+    document.getElementById('shareModal').classList.remove('show');
+  }
+}
+function execShare(platform){
+  document.getElementById('shareModal').classList.remove('show');
+  toast(`Shared via ${platform}`);
+}
+
+function openComments(reelId){
+  go('comments');
+}
+
+function openEditProfile(){
+  const me = USERS['me'];
+  document.getElementById('editNameInput').value = me.name;
+  document.getElementById('editHandleInput').value = me.handle;
+  document.getElementById('editBioInput').value = me.bio || '';
+  document.getElementById('editAvatarUrl').value = me.avatar;
+  document.getElementById('editAvatarPreview').src = me.avatar;
+  document.getElementById('editProfileModal').classList.add('show');
+}
+
+function closeEditProfile(){
+  document.getElementById('editProfileModal').classList.remove('show');
+}
+
+function saveEditProfile(){
+  const me = USERS['me'];
+  me.name = document.getElementById('editNameInput').value.trim() || me.name;
+  me.handle = document.getElementById('editHandleInput').value.trim() || me.handle;
+  me.bio = document.getElementById('editBioInput').value.trim();
+  
+  closeEditProfile();
+  openProfile('me');
+  toast('Profile Updated!');
+}
+
+function renderSearch(){
+  document.getElementById('trendinggrid').innerHTML = REELS.map(r=>`
+    <div class="cell" onclick="go('home')"><video src="${r.videoUrl}"></video></div>
+  `).join('');
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+renderNotifications();
+renderInbox();
+initApp();
+</script>
+</body>
+</html>
