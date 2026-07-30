@@ -1,929 +1,1316 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Reels Pro - Telegram Synced</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  :root{
-    --bg:#07070a;
-    --card:#12121c;
-    --card2:#1a1a28;
-    --border:rgba(255,255,255,0.08);
-    --text:#f8f9fa;
-    --text-dim:#9d9dae;
-    --pink:#ff2a74;
-    --purple:#8b5cf6;
-    --blue:#3b82f6;
-    --grad: linear-gradient(135deg,#ff2a74,#8b5cf6,#3b82f6);
-    --glass: rgba(22, 22, 34, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.12);
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
-  html,body{margin:0;padding:0;height:100%;background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-  body{display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--text);}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Sex TikTok - Creator Hub</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Open Graph (OG) Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Sex TikTok - Watch Viral Trending Reels">
+    <meta property="og:description" content="Watch high quality trending video reels.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=1080">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-black: #000000;
+            --card-bg: #0d0d0d;
+            --border-color: #222222;
+            --pink-red: #ff2b54;
+            --gold-yellow: #ffcc00;
+            --glass: rgba(20, 20, 20, 0.75);
+            --bg-grad: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.98) 100%);
+        }
 
-  .phone{
-    position:relative;
-    width:390px; max-width:100vw;
-    height:844px; max-height:100vh;
-    background:var(--bg);
-    overflow:hidden;
-    display:flex;flex-direction:column;
-    box-shadow:0 20px 80px rgba(139,92,246,0.25);
-    border-radius:36px;
-    border:1px solid rgba(255,255,255,0.1);
-  }
-  @media (max-width:420px){ .phone{ width:100vw; height:100vh; border-radius:0; border:none;} }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
 
-  .statusbar{
-    height:22px; min-height:22px; display:flex; align-items:center; justify-content:space-between;
-    padding:0 22px; z-index:50; position:relative; background:transparent;
-  }
+        body { 
+            background-color: var(--bg-black); 
+            color: #ffffff; 
+            overflow: hidden; 
+            width: 100%; 
+            height: 100vh; 
+            position: fixed; 
+        }
 
-  .screen{
-    position:absolute; inset:0; top:0; display:flex; flex-direction:column;
-    background:var(--bg);
-    transform:translateX(100%);
-    transition:transform .3s cubic-bezier(.22,.61,.36,1);
-    z-index:1;
-  }
-  .screen.active{transform:translateX(0); z-index:5;}
+        /* Views management */
+        .view-section {
+            display: none;
+            height: calc(100vh - 65px);
+            height: calc(100dvh - 65px);
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+        .view-section.active { display: block; }
 
-  .screen-body{ flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
-  .screen-body::-webkit-scrollbar{display:none;}
+        /* Seamless scroll container for reels */
+        .reels-container {
+            height: 100%; 
+            width: 100%;
+            overflow-y: scroll; 
+            scroll-snap-type: y mandatory;
+            scroll-behavior: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .reels-container::-webkit-scrollbar { display: none; }
 
-  .bottomnav{
-    height:68px; min-height:68px; display:flex; align-items:center; justify-content:space-around;
-    background:rgba(10,10,16,0.88); border-top:1px solid var(--border); backdrop-filter:blur(20px);
-    position:relative; z-index:20; padding-bottom:8px;
-  }
-  .navbtn{ background:none;border:none; color:var(--text-dim); display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:8px 12px; transition:0.2s;}
-  .navbtn svg{width:22px;height:22px; transition: transform 0.2s;}
-  .navbtn.active{color:#fff;}
-  .navbtn.active svg{transform: scale(1.1);}
-  .navbtn .plusWrap{
-    width:42px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    background:var(--grad); box-shadow:0 0 15px rgba(255,42,116,0.5); transition:transform 0.2s;
-  }
-  .navbtn .plusWrap svg{width:20px;height:20px;color:#fff;stroke:#fff;}
+        .reel-wrapper {
+            height: calc(100vh - 65px); 
+            height: calc(100dvh - 65px); 
+            width: 100vw; 
+            position: relative;
+            background: #000; 
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
 
-  h1,h2,h3,p{margin:0;}
-  .row{display:flex; align-items:center;}
-  .between{justify-content:space-between;}
-  .grad-text{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .media-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
 
-  #screen-home .screen-body{ padding:0; }
-  .feed{ height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; }
-  .reel{
-    position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
-    display:flex; align-items:flex-end; overflow:hidden; background:#000;
-  }
-  .reel video.bg-media, .reel img.bg-media{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-  .reel::after{ content:""; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 20%, transparent 50%, rgba(0,0,0,0.85) 100%); pointer-events:none;}
+        .main-media { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
 
-  .feed-toptabs{
-    position:absolute; top:10px; left:0; right:0; z-index:10; display:flex; align-items:center; justify-content:center; gap:24px; padding:6px 16px;
-  }
-  .feed-toptabs .tab{color:rgba(255,255,255,0.6); font-size:15px; font-weight:700; padding-bottom:4px; position:relative; cursor:pointer;}
-  .feed-toptabs .tab.active{color:#fff;}
-  .feed-toptabs .tab.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:20px;height:3px;border-radius:3px;background:var(--pink); box-shadow: 0 0 8px var(--pink);}
-  .feed-inboxicon{position:absolute; top:8px; right:14px; z-index:11; background:rgba(0,0,0,0.35); border:none; width:34px;height:34px;border-radius:50%; display:flex;align-items:center;justify-content:center; backdrop-filter:blur(8px); cursor:pointer;}
+        .click-capture {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 8;
+            cursor: pointer;
+        }
 
-  .double-tap-heart {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
-    width: 100px; height: 100px; color: var(--pink); z-index: 15; pointer-events: none;
-  }
-  .double-tap-heart.animate { animation: popHeart 0.8s ease-out forwards; }
-  @keyframes popHeart {
-    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
-    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(1) translateY(-40px); opacity: 0; }
-  }
+        .play-overlay {
+            position: absolute; 
+            z-index: 10; 
+            font-size: 70px;
+            color: rgba(255, 255, 255, 0.9); 
+            pointer-events: none;
+            filter: drop-shadow(0 0 15px rgba(0,0,0,0.8));
+        }
 
-  .reel-side{ position:absolute; right:12px; bottom:95px; z-index:10; display:flex; flex-direction:column; align-items:center; gap:16px;}
-  .reel-side .avatarWrap{position:relative; margin-bottom:4px;}
-  .reel-side .avatarBtn{width:48px;height:48px;border-radius:50%; border:2px solid #fff; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.5); cursor:pointer;}
-  .reel-side .avatarBtn img{width:100%;height:100%;object-fit:cover;}
-  .reel-side .plusBadge{
-    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
-    width:20px;height:20px;border-radius:50%; background:var(--pink);
-    display:flex;align-items:center;justify-content:center; border:2px solid var(--bg);
-    cursor:pointer; transition:transform 0.2s;
-  }
+        .overlay-vignette {
+            position: absolute; 
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-grad); 
+            pointer-events: none; 
+            z-index: 5;
+        }
 
-  .sidebtn{
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(12px);
-    width: 48px; height: 48px; border-radius: 50%;
-    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    cursor: pointer; position: relative; transition: all 0.2s;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-  }
-  .sidebtn svg{ width: 22px; height: 22px; stroke-width: 2; }
-  .sidebtn .count-label{ position: absolute; bottom: -16px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-  .sidebtn.liked{ background: rgba(255, 42, 116, 0.25); border-color: var(--pink); color: var(--pink); }
-  .sidebtn.liked svg{ fill: var(--pink); stroke: var(--pink); }
-  .sidebtn.saved{ background: rgba(255, 183, 3, 0.25); border-color: #ffb703; color: #ffb703; }
-  .sidebtn.saved svg{ fill: #ffb703; stroke: #ffb703; }
+        /* Top Navigation Header & Small Search Icon Button */
+        .top-nav {
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            padding: 14px 20px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            z-index: 1000; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+        }
+        .top-nav h1 { 
+            font-size: 20px; 
+            font-weight: 900; 
+            letter-spacing: -0.5px; 
+            color: #ffffff;
+            white-space: nowrap;
+        }
 
-  .reel-bottom{position:relative; z-index:6; padding:0 75px 24px 16px; width:100%;}
-  .reel-bottom .uname{font-weight:700; font-size:15px; display:flex; align-items:center; gap:6px; cursor:pointer;}
-  .reel-bottom .caption{font-size:13.5px; margin-top:6px; color:#f0f0f5; line-height:1.4;}
-  .reel-bottom .music{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:#e1e1e8; background:rgba(0,0,0,0.3); padding:4px 10px; border-radius:12px; width:fit-content; backdrop-filter:blur(6px);}
+        .top-search-btn {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s;
+        }
+        .top-search-btn:active { transform: scale(0.9); }
 
-  .topbar{ padding:12px 16px 8px; }
-  .searchbar{ display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px 14px; color:var(--text-dim);}
-  .searchbar input{background:none;border:none;outline:none;color:var(--text);font-size:14px;width:100%;}
-  .hcards{display:flex; gap:10px; padding:0 16px 6px; overflow-x:auto;}
-  .hcard{position:relative; width:115px;height:145px; border-radius:16px; overflow:hidden; flex-shrink:0; cursor:pointer;}
-  .hcard img{width:100%;height:100%;object-fit:cover;}
-  .hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.8), transparent 60%);}
-  .hcard .tag{position:absolute; left:8px; bottom:24px; font-weight:700; font-size:13px; z-index:2;}
-  .hcard .views{position:absolute; left:8px; bottom:8px; font-size:10px; color:#ccc; z-index:2;}
+        /* Sidebar Actions */
+        .sidebar {
+            position: absolute; 
+            right: 12px; 
+            bottom: 75px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+            z-index: 50;
+            align-items: center;
+        }
+        .avatar-container {
+            position: relative; width: 48px; height: 50px; margin-bottom: 6px;
+        }
+        .avatar-circle {
+            width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffffff; overflow: hidden; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+        }
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
-  .userrow{display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03); cursor:pointer;}
-  .userrow img{width:46px;height:46px;border-radius:50%;object-fit:cover;}
-  .userrow .uinfo{flex:1;}
-  .userrow .uinfo .n{font-weight:700; font-size:14px; display:flex; align-items:center; gap:4px;}
-  .userrow .uinfo .h{font-size:12px; color:var(--text-dim);}
-  .followbtn{border:none; border-radius:10px; padding:8px 18px; font-size:12px; font-weight:700; cursor:pointer; background:var(--grad); color:#fff; transition:0.2s;}
-  .followbtn.following{background:var(--card2); color:var(--text-dim); border:1px solid var(--border);}
-  .reelgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:0 0 10px;}
-  .reelgrid .cell{position:relative; aspect-ratio:9/14; overflow:hidden; background:#111; cursor:pointer;}
-  .reelgrid .cell img, .reelgrid .cell video{width:100%;height:100%;object-fit:cover;}
+        .follow-badge {
+            position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
+            width: 19px; height: 19px; background: #000000; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 10px; color: #ffffff; border: 1px solid #ffffff; cursor: pointer; z-index: 10;
+        }
+        .follow-badge.followed { transform: translateX(-50%) scale(0); opacity: 0; pointer-events: none; }
 
-  #screen-upload .screen-body{position:relative; background:#000;}
-  .upload-preview{position:relative; height:100%; overflow:hidden;}
-  .upload-preview img, .upload-preview video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-  .upload-close{position:absolute; top:16px; left:16px; z-index:10; color:#fff; background:rgba(0,0,0,0.4); border-radius:50%; width:36px;height:36px; display:flex;align-items:center;justify-content:center; border:none; backdrop-filter:blur(10px); cursor:pointer;}
-  .upload-rightbar{position:absolute; top:60px; right:14px; z-index:10; display:flex; flex-direction:column; gap:16px;}
-  .upload-rightbar .ubtn{color:#fff; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; font-weight:600; background:rgba(0,0,0,0.35); border:none; padding:8px; border-radius:12px; backdrop-filter:blur(8px); cursor:pointer;}
-  .recordbtn{width:76px;height:76px;border-radius:50%; border:4px solid #fff; display:flex;align-items:center;justify-content:center; background:none; cursor:pointer; position:absolute; bottom:36px; left:50%; transform:translateX(-50%);}
-  .recordbtn .dot{width:60px;height:60px;border-radius:50%; background:var(--pink); transition:0.2s;}
-  .recordbtn.recording .dot{border-radius:12px; width:34px;height:34px; background:#ff0000; animation:pulse 1s infinite alternate;}
+        .action-item { text-align: center; cursor: pointer; transition: 0.2s; }
+        .action-item:active { transform: scale(0.85); }
+        .icon-circle {
+            width: 45px; height: 45px; background: var(--glass); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* DEFAULT UNREACTED ICON IS STRICTLY WHITE (#ffffff) */
+        .action-item i { 
+            font-size: 19px; 
+            color: #ffffff; 
+            transition: color 0.2s, transform 0.2s; 
+        }
+        .action-item p { font-size: 11px; font-weight: 700; margin-top: 4px; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
 
-  .composer{position:absolute; inset:0; background:var(--bg); z-index:20; display:none; flex-direction:column;}
-  .composer.show{display:flex;}
-  .composer-head{display:flex; align-items:center; justify-content:space-between; padding:16px;}
-  .composer textarea{width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; color:#fff; padding:14px; font-size:14px; min-height:90px; resize:none; outline:none;}
-  .postbtn{margin:16px; border:none; border-radius:14px; padding:14px; background:var(--grad); color:#fff; font-weight:700; font-size:15px; cursor:pointer;}
+        /* REACTED / LIKED HEART IS STRICTLY PINK/RED (#ff2b54) */
+        .action-item.liked i { 
+            color: var(--pink-red) !important; 
+            animation: heartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
 
-  .profile-topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 16px;}
-  .profile-head{display:flex; flex-direction:column; align-items:center; padding:0 16px 12px;}
-  .profile-head .avatar{width:90px;height:90px;border-radius:50%; object-fit:cover; border:3px solid var(--pink); padding:3px;}
-  .profile-head .name{margin-top:10px; font-size:18px; font-weight:800; display:flex; align-items:center; gap:6px;}
-  .profile-head .handle{color:var(--text-dim); font-size:13px;}
-  .stats{display:flex; gap:36px; margin-top:16px;}
-  .stats .stat{text-align:center;}
-  .stats .stat b{display:block; font-size:16px; font-weight:800;}
-  .stats .stat span{font-size:11px; color:var(--text-dim);}
-  .profile-actions{display:flex; gap:10px; padding:14px 16px;}
-  .bigfollow{flex:1; border:none; border-radius:12px; padding:12px; font-weight:700; font-size:14px; background:var(--grad); color:#fff; cursor:pointer;}
-  .msgbtn{width:46px;border-radius:12px; border:1px solid var(--border); background:var(--card); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+        /* SAVED BOOKMARK IS STRICTLY GOLD/YELLOW (#ffcc00) */
+        .action-item.saved i { 
+            color: var(--gold-yellow) !important; 
+            animation: heartPop 0.3s ease-out;
+        }
 
-  .profiletabs{display:flex; border-bottom:1px solid var(--border); margin-top:10px;}
-  .profiletabs .pt{flex:1; text-align:center; padding:12px 0; color:var(--text-dim); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:700; transition:0.2s;}
-  .profiletabs .pt.active{color:#fff; border-bottom:2px solid var(--pink);}
-  .profiletabs .pt svg{width:18px; height:18px;}
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
 
-  .edit-modal{
-    position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:100;
-    display:none; flex-direction:column; justify-content:flex-end;
-  }
-  .edit-modal.show{ display:flex; }
-  .edit-card{
-    background:var(--card); border-top-left-radius:24px; border-top-right-radius:24px; padding:20px;
-    border-top:1px solid var(--border); max-height:90vh; overflow-y:auto;
-  }
-  .edit-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
-  .telegram-badge{ display:inline-flex; align-items:center; gap:6px; background:rgba(59,130,246,0.15); color:var(--blue); padding:6px 12px; border-radius:12px; font-size:11px; font-weight:700; margin-bottom:16px; border:1px solid rgba(59,130,246,0.3); }
-  .avatar-edit-box{ display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:16px; }
-  .avatar-edit-box img{ width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--pink); }
-  .form-group{ margin-bottom:14px; }
-  .form-group label{ display:block; font-size:12px; font-weight:700; color:var(--text-dim); margin-bottom:6px; }
-  .form-group input{ width:100%; background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px; color:#fff; outline:none; font-size:13.5px; }
+        /* Content Details overlay */
+        .content-details { 
+            position: absolute; bottom: 75px; left: 18px; z-index: 40; max-width: 72%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+        }
+        .content-details h2 { font-size: 17px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+        .content-details .video-title { font-size: 13px; color: #ffffff; font-weight: 500; line-height: 1.4; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+        .watch-full-btn {
+            display: inline-flex; align-items: center; gap: 6px; background: #ffffff; color: #000000; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 11px; margin-top: 6px; text-transform: uppercase;
+        }
 
-  #screen-comments .screen-body{display:flex; flex-direction:column;}
-  .comment-card{
-    display:flex; gap:12px; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.03); background:rgba(255,255,255,0.01);
-  }
-  .comment-card img{width:38px;height:38px;border-radius:50%;object-fit:cover; cursor:pointer;}
-  .comment-content{flex:1;}
-  .comment-header{display:flex; align-items:center; gap:8px;}
-  .comment-user{font-weight:700; font-size:13px; color:#fff; cursor:pointer;}
-  .comment-time{font-size:11px; color:var(--text-dim);}
-  .comment-text{font-size:13.5px; margin-top:4px; line-height:1.4; color:#e1e1e8;}
-  .comment-actions{display:flex; align-items:center; gap:16px; margin-top:6px;}
-  .reply-btn{font-size:12px; font-weight:700; color:var(--purple); cursor:pointer;}
-  
-  .comment-heart-btn{
-    display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-dim); cursor:pointer; margin-left:auto;
-  }
-  .comment-heart-btn svg{ width:16px; height:16px; }
-  .comment-heart-btn.liked{ color:var(--pink); }
-  .comment-heart-btn.liked svg{ fill:var(--pink); stroke:var(--pink); }
+        /* Bottom Navigation Bar (Original 3 Buttons) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: #000000; border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 1200;
+        }
+        .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #777777; font-size: 11px; font-weight: 700; cursor: pointer; flex: 1; height: 100%; }
+        .nav-tab i { font-size: 20px; margin-bottom: 4px; }
+        .nav-tab.active { color: #ffffff; }
+        .nav-tab.active i { color: #ffffff; }
 
-  .commentinput{display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--border); background:var(--bg);}
-  .commentinput input{flex:1; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:10px 16px; color:#fff; outline:none; font-size:13.5px;}
-  .commentinput button{background:var(--grad); border:none; width:38px;height:38px;border-radius:50%; display:flex;align-items:center;justify-content:center; color:#fff; cursor:pointer;}
+        /* Profile Layout */
+        .profile-wrapper { height: 100%; overflow-y: auto; padding: 75px 15px 80px 15px; }
+        .profile-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; }
+        .profile-img-container { position: relative; width: 90px; height: 90px; margin-bottom: 10px; }
+        .profile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; }
+        .edit-pic-btn {
+            position: absolute; bottom: 0; right: 0; background: #000; border: 1px solid #444; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; color: #fff;
+        }
+        .profile-name-box { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .profile-name { font-size: 22px; font-weight: 900; color: #ffffff; }
+        .edit-name-icon { font-size: 12px; color: #888; cursor: pointer; }
+        .profile-bio { font-size: 13px; color: #aaaaaa; max-width: 280px; margin: 6px 0 12px 0; cursor: pointer; }
 
-  .chat-header{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--bg); }
-  .chat-header img{ width:38px; height:38px; border-radius:50%; object-fit:cover; cursor:pointer; }
-  .chat-header .u-details{ flex:1; cursor:pointer; }
-  .chat-header .u-name{ font-weight:700; font-size:14px; }
-  .chat-header .u-status{ font-size:11px; color:#10b981; }
+        .profile-stats { display: flex; gap: 16px; margin: 10px 0; justify-content: center; align-items: center; }
+        .stat-item { text-align: center; cursor: pointer; padding: 4px 10px; border-radius: 8px; }
+        .stat-num { font-size: 16px; font-weight: 800; color: #ffffff; }
+        .stat-label { font-size: 11px; color: #777777; }
 
-  .chat-messages{ flex:1; padding:16px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
-  .msg-bubble{ max-width:75%; padding:10px 14px; border-radius:18px; font-size:13.5px; line-height:1.4; position:relative; }
-  .msg-bubble.me{ background:var(--grad); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
-  .msg-bubble.them{ background:var(--card); color:#f0f0f5; align-self:flex-start; border-bottom-left-radius:4px; border:1px solid var(--border); }
-  .msg-meta{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font-size:10px; opacity:0.8; margin-top:4px; }
-  .read-status{ display:inline-flex; color:#38bdf8; font-weight:bold; }
+        /* 3 Social Buttons */
+        .social-links { display: flex; gap: 18px; margin: 12px 0 20px 0; }
+        .social-btn {
+            width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; border: 1px solid #333333; background: #111111; color: #fff;
+        }
+        .social-btn.web { background: #181818; color: #00f2ea; }
+        .social-btn.tg { background: #181818; color: #229ED9; }
+        .social-btn.wa { background: #181818; color: #25D366; }
+        .social-btn.setup { opacity: 0.4; border-style: dashed; }
 
-  .chat-inputbar{ display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--border); background:var(--bg); }
-  .chat-inputbar input{ flex:1; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:10px 16px; color:#fff; outline:none; font-size:13.5px; }
-  .chat-inputbar button{ background:var(--grad); border:none; width:38px; height:38px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        /* Profile Grid Tabs */
+        .profile-tabs-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px; }
+        .profile-tab-btn {
+            background: #111111; border: 1px solid #282828; color: #888888; padding: 8px 18px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+        }
+        .profile-tab-btn.active { background: #ffffff; color: #000000; border-color: #ffffff; }
 
-  .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px); z-index:100; opacity:0; pointer-events:none; transition:opacity 0.25s; display:flex; align-items:flex-end; }
-  .modal-overlay.show{ opacity:1; pointer-events:auto; }
-  .share-sheet{ width:100%; background:var(--card); border-top-left-radius:24px; border-top-right-radius:24px; padding:20px; border-top:1px solid var(--border); transform:translateY(100%); transition:transform 0.3s; }
-  .modal-overlay.show .share-sheet{ transform:translateY(0); }
-  .share-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:16px; text-align:center; }
-  .share-item{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); cursor:pointer; }
-  .share-icon{ width:50px; height:50px; border-radius:50%; background:var(--card2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:#fff; }
+        .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .grid-item { aspect-ratio: 9/16; background: #080808; position: relative; border-radius: 6px; overflow: hidden; cursor: pointer; border: 1px solid #1a1a1a; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+        .grid-views { position: absolute; bottom: 6px; left: 6px; font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); color: #ffffff; }
 
-  .setting-item{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:14px; }
-  .switch{ position:relative; display:inline-block; width:44px; height:24px; }
-  .switch input{ opacity:0; width:0; height:0; }
-  .slider{ position:absolute; cursor:pointer; inset:0; background-color:var(--card2); transition:.3s; border-radius:24px; border:1px solid var(--border); }
-  .slider:before{ position:absolute; content:""; height:18px; width:18px; left:2px; bottom:2px; background-color:white; transition:.3s; border-radius:50%; }
-  input:checked + .slider{ background-color:var(--pink); }
-  input:checked + .slider:before{ transform:translateX(20px); }
+        /* Form Controls */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #aaa; }
+        .form-group input { width: 100%; background: #121212; border: 1px solid #282828; border-radius: 10px; padding: 12px; color: #fff; outline: none; font-size: 14px; }
+        .btn-primary { background: #ffffff; color: #000000; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
 
-  .backarrow{background:none;border:none;color:var(--text); display:flex; cursor:pointer; padding:4px;}
-  .headerbar{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px;}
-  .headerbar h2{font-size:18px; font-weight:800;}
-  .toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:rgba(20,20,32,0.95); border:1px solid var(--border); color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; font-weight:600; z-index:999; opacity:0; pointer-events:none; transition:.25s; box-shadow:0 10px 25px rgba(0,0,0,0.5);}
-  .toast.show{opacity:1; transform:translateX(-50%) translateY(-5px);}
-</style>
+        /* Modals & Overlays */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(10px); }
+        .modal-overlay.active { display: flex; }
+        .modal-card { background: #0a0a0a; border: 1px solid #222222; width: 100%; max-width: 450px; border-radius: 20px; padding: 22px; max-height: 85vh; overflow-y: auto; position: relative; }
+
+        /* Followers Directory */
+        .relation-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: #121212; border: 1px solid #222; border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+        .relation-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .relation-name { font-size: 13px; font-weight: 800; color: #fff; }
+        .relation-id { font-size: 10px; color: #666; }
+
+        .search-results-box { background: #111; border: 1px solid #222; border-radius: 14px; padding: 14px; margin-bottom: 15px; }
+
+        /* Threaded Comments Styling */
+        .comment-box {
+            position: fixed; bottom: -100%; left: 0; width: 100%; height: 75vh;
+            background: #0a0a0a; z-index: 2000; border-radius: 25px 25px 0 0; padding: 20px; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column; border-top: 1px solid #222;
+        }
+        .comment-box.active { bottom: 0; }
+        .comment-list { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .comment-item {
+            margin-bottom: 12px; background: #121212; padding: 12px; border-radius: 12px; border: 1px solid #222222; font-size: 13px;
+        }
+        .comment-item.reply-item {
+            margin-left: 24px; border-left: 2px solid #ffffff; background: #0d0d0d; border-radius: 0 12px 12px 0;
+        }
+        .comment-meta { font-weight: 800; color: #ffffff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .comment-meta span.reply-to-tag { font-size: 10px; background: rgba(255, 255, 255, 0.1); color: #ccc; padding: 2px 6px; border-radius: 4px; }
+        .comment-text { font-size: 13px; color: #ddd; line-height: 1.4; }
+        .comment-actions { margin-top: 8px; display: flex; gap: 15px; font-size: 11px; color: #888888; }
+        .comment-action-btn { cursor: pointer; transition: 0.2s; }
+        .comment-action-btn:hover { color: #ffffff; }
+        .comment-action-btn.liked { color: var(--pink-red) !important; }
+        
+        .comment-reply-indicator {
+            background: rgba(255, 255, 255, 0.08); padding: 6px 12px; border-radius: 8px; font-size: 11px; color: #ccc; display: none; justify-content: space-between; align-items: center; margin-bottom: 6px;
+        }
+
+        .alert-toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ffffff; color: #000000;
+            padding: 10px 22px; border-radius: 30px; font-weight: 800; font-size: 12px; z-index: 5000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+    </style>
 </head>
 <body>
 
-<div class="phone" id="phone">
+    <!-- Alert Toast -->
+    <div id="alertToast" class="alert-toast"></div>
 
-  <div class="statusbar"></div>
-
-  <!-- SCREEN 1: HOME FEED -->
-  <div class="screen active" id="screen-home">
-    <div class="screen-body">
-      <div class="feed-toptabs">
-        <div class="tab" onclick="switchFeedTab('following', this)">Following</div>
-        <div class="tab active" onclick="switchFeedTab('foryou', this)">For You</div>
-      </div>
-      <button class="feed-inboxicon" onclick="go('inbox')" aria-label="Inbox">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      </button>
-      <div class="feed" id="feed">
-        <div style="text-align:center; padding-top:120px; color:var(--text-dim);">রিলস লোড হচ্ছে...</div>
-      </div>
-    </div>
-    <div class="bottomnav" id="nav-home"></div>
-  </div>
-
-  <!-- SCREEN 2: SEARCH -->
-  <div class="screen" id="screen-search">
-    <div class="screen-body">
-      <div class="topbar">
-        <div class="searchbar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input placeholder="Search users or hashtags" oninput="filterSearch(this.value)">
+    <!-- Top Navigation Header (Brand Title + Small Search Icon Button ONLY ON HOME) -->
+    <div class="top-nav">
+        <h1 id="logoHeader">Sex TikTok</h1>
+        <div class="top-search-btn" id="topSearchBtn" onclick="window.openSearchModal()">
+            <i class="fas fa-search"></i>
         </div>
-      </div>
-      
-      <div style="padding:10px 16px 4px; font-weight:800; font-size:14px;">Trending Hashtags</div>
-      <div class="hcards" id="hcards"></div>
-
-      <div style="padding:14px 16px 4px; font-weight:800; font-size:14px;">Suggested Creators</div>
-      <div id="suggestedusers"></div>
-
-      <div style="padding:14px 16px 6px; font-weight:800; font-size:14px;">Popular Reels</div>
-      <div class="reelgrid" id="trendinggrid"></div>
     </div>
-    <div class="bottomnav" id="nav-search"></div>
-  </div>
 
-  <!-- SCREEN 3: UPLOAD VIDEO -->
-  <div class="screen" id="screen-upload">
-    <div class="screen-body">
-      <div class="upload-preview" id="uploadPreviewBox">
-        <img id="uploadPreviewImg" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80" alt="camera preview">
-        <video id="uploadPreviewVid" style="display:none;" loop playsinline muted></video>
+    <!-- VIEW 1: Home Reels Feed -->
+    <section id="homeView" class="view-section active">
+        <div class="reels-container" id="reelsContainer"></div>
+    </section>
+
+    <!-- VIEW 2: Upload Video Form -->
+    <section id="uploadView" class="view-section">
+        <div class="profile-wrapper">
+            <h2 style="font-size: 20px; font-weight: 900; margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px;">নতুন ভিডিও আপলোড করুন</h2>
+            <div>
+                <div class="form-group">
+                    <label>ভিডিওর টাইটেল / ক্যাপশন *</label>
+                    <input type="text" id="upTitle" placeholder="দারুণ কিছু লিখুন...">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-folder-open"></i> গ্যালারি থেকে ভিডিও নির্বাচন করুন (Catbox Cloud API)</label>
+                    <input type="file" id="upVideoFile" accept="video/*">
+                </div>
+
+                <div class="form-group">
+                    <label>অথবা ডিরেক্ট ভিডিও লিংক (MP4 / YouTube / Direct Link)</label>
+                    <input type="text" id="upUrl" placeholder="https://example.com/video.mp4">
+                </div>
+                
+                <div class="form-group">
+                    <label>ওয়াচ ফুল ভিডিও লিংক (ঐচ্ছিক)</label>
+                    <input type="text" id="upWatchFullUrl" placeholder="https://example.com/full-video">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-image"></i> থাম্বনেইল কভার ফটো নির্বাচন করুন (ঐচ্ছিক)</label>
+                    <input type="file" id="upThumbFile" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>থাম্বনেইল ইমেজ লিংক (খালি রাখলে অটো তৈরি হবে)</label>
+                    <input type="text" id="upThumb" placeholder="https://catbox.moe/cover.jpg">
+                </div>
+
+                <button class="btn-primary" id="btnSubmitVideo"><i class="fas fa-cloud-upload-alt"></i> পোস্ট করুন</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 3: Profile Page -->
+    <section id="profileView" class="view-section">
+        <div class="profile-wrapper">
+            <div class="profile-header">
+                <div class="profile-img-container">
+                    <img id="profImg" class="profile-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Profile">
+                    <div class="edit-pic-btn" id="profPicEditBtn" onclick="window.openProfilePicEditor()"><i class="fas fa-pencil-alt"></i></div>
+                </div>
+                <div class="profile-name-box">
+                    <div class="profile-name" id="profName">Creator</div>
+                    <i class="fas fa-pen edit-name-icon" id="profNameEditBtn" onclick="window.editProfileName()"></i>
+                </div>
+                <div class="profile-bio" id="profBio" onclick="window.editProfileBio()">বায়ো সেট করতে এখানে আলতো চাপুন...</div>
+                
+                <!-- Interactive Stats Counters -->
+                <div class="profile-stats">
+                    <div class="stat-item" onclick="window.viewRelations('followers')">
+                        <div class="stat-num" id="statFollowers">0</div>
+                        <div class="stat-label">ফলোয়ার্স</div>
+                    </div>
+                    <div class="stat-item" onclick="window.viewRelations('following')">
+                        <div class="stat-num" id="statFollowing">0</div>
+                        <div class="stat-label">ফলোয়িং</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" id="statLikes">0</div>
+                        <div class="stat-label">লাভ রিয়্যাক্ট</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" id="statViews">0</div>
+                        <div class="stat-label">মোট ভিউজ</div>
+                    </div>
+                </div>
+
+                <!-- 3 Social Buttons -->
+                <div class="social-links">
+                    <div class="social-btn web" id="linkWeb"><i class="fas fa-globe"></i></div>
+                    <div class="social-btn tg" id="linkTg"><i class="fab fa-telegram-plane"></i></div>
+                    <div class="social-btn wa" id="linkWa"><i class="fab fa-whatsapp"></i></div>
+                </div>
+            </div>
+
+            <!-- Profile Grid Tabs: Uploaded vs Saved -->
+            <div class="profile-tabs-bar">
+                <button class="profile-tab-btn active" id="tabUploadedReels" onclick="window.switchProfileSection('uploaded')">
+                    <i class="fas fa-video"></i> আমার ভিডিও
+                </button>
+                <button class="profile-tab-btn" id="tabSavedReels" onclick="window.switchProfileSection('saved')">
+                    <i class="fas fa-bookmark"></i> সেভ করা ভিডিও
+                </button>
+            </div>
+
+            <div class="video-grid" id="profileVideoGrid">
+                <!-- Dynamic Grid Items -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Original 3 Bottom Navigation Tabs -->
+    <div class="bottom-nav">
+        <div class="nav-tab active" data-target="home"><i class="fas fa-home"></i><span>হোম</span></div>
+        <div class="nav-tab" data-target="upload"><i class="fas fa-plus-circle"></i><span>আপলোড</span></div>
+        <div class="nav-tab" data-target="profile"><i class="fas fa-user-circle"></i><span>প্রোফাইল</span></div>
+    </div>
+
+    <!-- Search Overlay Modal -->
+    <div class="modal-overlay" id="searchModal">
+        <div class="modal-card">
+            <div style="position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; color: #888;" onclick="window.closeSearchModal()"><i class="fas fa-times"></i></div>
+            <h3 style="font-size: 16px; margin-bottom: 12px;"><i class="fas fa-search"></i> অনুসন্ধান করুন</h3>
+            <div style="margin-bottom: 15px;">
+                <input type="text" id="modalSearchInput" placeholder="ইউজারের নাম বা আইডি লিখুন..." onkeyup="window.handleSearchUser(event)" style="width:100%; padding:11px 14px; background:#121212; border:1px solid #333; border-radius:10px; color:#fff; font-size:13px; outline:none;">
+            </div>
+            <div id="searchResultsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Followers / Following Directory Modal -->
+    <div class="modal-overlay" id="relationListModal">
+        <div class="modal-card">
+            <div style="position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; color: #888;" onclick="window.closeRelations()"><i class="fas fa-times"></i></div>
+            <h2 id="relationModalTitle" style="font-size: 18px; font-weight: 900; margin-bottom: 15px;">ফলোয়ার্স তালিকা</h2>
+            <div id="relationListContainer"></div>
+        </div>
+    </div>
+
+    <!-- Threaded Comments Box with Replies & Comment Likes -->
+    <div class="comment-box" id="commentBox">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #222;">
+            <h3 style="font-size: 15px; font-weight: 800;">মন্তব্যসমূহ (Comments)</h3>
+            <i class="fas fa-times" id="closeCommentsBtn" style="cursor: pointer; font-size: 18px; color: #888;"></i>
+        </div>
+
+        <div id="commentList" class="comment-list"></div>
+
+        <!-- Reply Indicator Bar -->
+        <div class="comment-reply-indicator" id="replyIndicator">
+            <span id="replyIndicatorText">Replying to User...</span>
+            <i class="fas fa-times" style="cursor: pointer;" onclick="window.cancelReply()"></i>
+        </div>
+
+        <div style="display: flex; gap: 10px; padding-top: 10px; border-top: 1px solid #222;">
+            <input type="text" id="userComment" placeholder="মন্তব্য লিখুন..." style="flex: 1; padding: 10px 16px; border-radius: 20px; border: 1px solid #333; background: #121212; color: #fff; outline: none; font-size: 13px;">
+            <button id="postBtn" style="background: #ffffff; border: none; width: 42px; height: 42px; border-radius: 50%; color: #000; cursor: pointer;"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Profile Picture & Avatar Editor Modal -->
+    <div class="modal-overlay" id="editorModal">
+        <div class="modal-card">
+            <h3 id="editorTitle" style="font-size: 18px; margin-bottom: 15px;">প্রোফাইল পিকচার পরিবর্তন</h3>
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> গ্যালারি থেকে নতুন ছবি বেছে নিন (Catbox Upload)</label>
+                <input type="file" id="editorFileInput" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>অথবা ডিরেক্ট ছবি লিংক বসান (Image URL)</label>
+                <input type="text" id="editorInput" placeholder="https://catbox.moe/photo.jpg">
+            </div>
+            <button class="btn-primary" id="btnSaveEditor">সেভ করুন</button>
+            <button class="btn-primary" id="btnCancelEditor" style="background: #111111; color:#fff; border:1px solid #333; margin-top: 8px;">বাতিল</button>
+        </div>
+    </div>
+
+    <!-- Firebase Engine -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBNtJLXHfpPt9PKTQOvfyvc3nvhrE3mWr4",
+            authDomain: "test-f901f.firebaseapp.com",
+            databaseURL: "https://test-f901f-default-rtdb.firebaseio.com",
+            projectId: "test-f901f",
+            storageBucket: "test-f901f.firebasestorage.app",
+            messagingSenderId: "170937085052",
+            appId: "1:170937085052:web:cfc6e4a506425eff5d2df9"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Core State
+        let liveVideoData = [];
+        let savedVideoIds = new Set();
+        let userLikedVideos = new Set();
+        let currentVideoId = "";
+        let currentParentCommentId = "";
+        let activeProfileSection = 'uploaded';
+        let currentViewingProfileId = "";
+
+        // TELEGRAM AUTOMATIC INTEGRATION
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.expand(); tg.ready(); }
+
+        const tgUser = tg?.initDataUnsafe?.user || {
+            id: localStorage.getItem('tg_uid_auto') || 'tg_' + Math.floor(Math.random() * 1000000),
+            first_name: 'Telegram User',
+            username: 'tg_user',
+            photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+        };
+
+        if (!localStorage.getItem('tg_uid_auto')) {
+            localStorage.setItem('tg_uid_auto', tgUser.id);
+        }
+
+        const myCreatorId = String(tgUser.id);
+        currentViewingProfileId = myCreatorId;
+
+        // Initialize Creator Profile in DB ONLY IF NOT EXISTS
+        const myProfileRef = ref(db, 'creators/' + myCreatorId);
+        onValue(myProfileRef, (snap) => {
+            if (!snap.exists()) {
+                set(myProfileRef, {
+                    id: myCreatorId,
+                    name: tgUser.first_name || "Telegram User",
+                    username: tgUser.username || "",
+                    bio: "Enjoy my contents! ✨",
+                    profilePic: tgUser.photo_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300",
+                    followers: 0,
+                    following: 0,
+                    socials: { web: "", telegram: "", whatsapp: "" }
+                });
+            }
+        }, { onlyOnce: true });
+
+        function showAlert(msg) {
+            const toast = document.getElementById('alertToast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        function formatNumber(num) {
+            if(!num) return '0';
+            if(num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if(num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        // Universal Media Rendering Engine (Supports Embeds, Youtube, and Direct MP4)
+        function getMediaMarkup(item) {
+            const url = item.videoUrl || '';
+            const posterAttr = item.thumb ? `poster="${item.thumb}"` : '';
+            
+            if (url.trim().startsWith('<iframe')) {
+                let processed = url.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"');
+                return processed;
+            }
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be') || url.includes('embed') || url.includes('player.')) {
+                let src = url;
+                if (url.includes('youtube.com/watch?v=')) {
+                    const videoId = url.split('v=')[1].split('&')[0];
+                    src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}`;
+                }
+                return `<iframe src="${src}" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            }
+
+            return `<video class="main-media" id="video-${item.id}" loop playsinline preload="metadata" ${posterAttr}><source src="${url}" type="video/mp4"></video>`;
+        }
+
+        // Navigation Manager (Hides Search Icon except on Home)
+        window.switchView = function(viewName, targetProfileId = null) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+            const searchBtn = document.getElementById('topSearchBtn');
+
+            if (viewName === 'home') {
+                document.getElementById('homeView').classList.add('active');
+                document.querySelector('.nav-tab[data-target="home"]').classList.add('active');
+                if (searchBtn) searchBtn.style.display = 'flex';
+            } else {
+                if (searchBtn) searchBtn.style.display = 'none';
+
+                if (viewName === 'upload') {
+                    document.getElementById('uploadView').classList.add('active');
+                    document.querySelector('.nav-tab[data-target="upload"]').classList.add('active');
+                } else if (viewName === 'profile') {
+                    document.getElementById('profileView').classList.add('active');
+                    document.querySelector('.nav-tab[data-target="profile"]').classList.add('active');
+                    currentViewingProfileId = targetProfileId || myCreatorId;
+                    renderProfileData(currentViewingProfileId);
+                }
+            }
+        };
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => window.switchView(tab.dataset.target));
+        });
+
+        // Search Modal Controls
+        window.openSearchModal = function() {
+            document.getElementById('searchModal').classList.add('active');
+            const input = document.getElementById('modalSearchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            document.getElementById('searchResultsContainer').innerHTML = '<p style="text-align:center; padding:20px; color:#666; font-size:12px;">ইউজারের নাম বা আইডি লিখে সার্চ করুন</p>';
+        };
+
+        window.closeSearchModal = function() {
+            document.getElementById('searchModal').classList.remove('active');
+        };
+
+        // Profile Section Switcher (Uploaded vs Saved Reels)
+        window.switchProfileSection = function(section) {
+            activeProfileSection = section;
+            document.getElementById('tabUploadedReels').classList.toggle('active', section === 'uploaded');
+            document.getElementById('tabSavedReels').classList.toggle('active', section === 'saved');
+            renderProfileGrid();
+        };
+
+        // Saved Reels Realtime Listener
+        onValue(ref(db, `savedReels/${myCreatorId}`), (snap) => {
+            savedVideoIds.clear();
+            snap.forEach(child => savedVideoIds.add(child.key));
+            if (activeProfileSection === 'saved') renderProfileGrid();
+        });
+
+        // Catbox Upload API
+        window.uploadToCatboxAPI = function(fileObj, progressCallback) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('reqtype', 'fileupload');
+                formData.append('fileToUpload', fileObj);
+
+                const xhr = new XMLHttpRequest();
+                const corsProxyUrl = 'https://corsproxy.io/?https://catbox.moe/user/api.php';
+                xhr.open('POST', corsProxyUrl, true);
+
+                if (progressCallback && xhr.upload) {
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            progressCallback(Math.round((e.loaded / e.total) * 100));
+                        }
+                    };
+                }
+
+                xhr.onload = () => {
+                    const resp = xhr.responseText.trim();
+                    if (xhr.status === 200 && resp.startsWith('http')) resolve(resp);
+                    else reject(new Error(resp || 'Catbox API Upload failed'));
+                };
+                xhr.onerror = () => reject(new Error('Catbox API connection error'));
+                xhr.send(formData);
+            });
+        };
+
+        // Submit Video Reel
+        document.getElementById('btnSubmitVideo').addEventListener('click', async () => {
+            const title = document.getElementById('upTitle').value.trim();
+            const videoFileInput = document.getElementById('upVideoFile').files[0];
+            const thumbFileInput = document.getElementById('upThumbFile').files[0];
+            let url = document.getElementById('upUrl').value.trim();
+            const watchFullUrl = document.getElementById('upWatchFullUrl').value.trim();
+            let thumb = document.getElementById('upThumb').value.trim();
+
+            if (!title) { showAlert("ভিডিওর ক্যাপশন লিখুন!"); return; }
+            if (!videoFileInput && !url) { showAlert("ভিডিও ফাইল বা লিংক দিন!"); return; }
+
+            try {
+                if (videoFileInput) {
+                    showAlert("Catbox-এ ভিডিও আপলোড হচ্ছে...");
+                    url = await window.uploadToCatboxAPI(videoFileInput, (pct) => showAlert(`আপলোড: ${pct}%`));
+                }
+                if (thumbFileInput) {
+                    thumb = await window.uploadToCatboxAPI(thumbFileInput, null);
+                }
+
+                onValue(ref(db, 'creators/' + myCreatorId + '/name'), async (nameSnap) => {
+                    const authorName = nameSnap.val() || tgUser.first_name || "Creator";
+                    const videoId = 'v_' + Date.now();
+
+                    const newVideo = {
+                        id: videoId,
+                        userId: myCreatorId,
+                        username: authorName,
+                        title: title,
+                        videoUrl: url,
+                        watchFullUrl: watchFullUrl,
+                        thumb: thumb || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400',
+                        views: 0,
+                        likes: 0,
+                        commentsCount: 0
+                    };
+
+                    set(ref(db, 'videoList/' + videoId), newVideo).then(() => {
+                        set(ref(db, 'videos/' + videoId), newVideo);
+                        showAlert("ভিডিওটি সফলভাবে পোস্ট করা হয়েছে!");
+                        document.getElementById('upTitle').value = '';
+                        document.getElementById('upUrl').value = '';
+                        window.switchView('profile');
+                    });
+                }, { onlyOnce: true });
+
+            } catch (err) {
+                showAlert(err.message || "Upload Failed");
+            }
+        });
+
+        // Toggle 1 Reaction (Unliked = WHITE #ffffff, Liked = PINK/RED #ff2b54)
+        window.toggleLikeVideo = function(videoId) {
+            const lRef = ref(db, 'videos/' + videoId + '/likes');
+            const lRefFeed = ref(db, 'videoList/' + videoId + '/likes');
+            const btn = document.getElementById('like-btn-' + videoId);
+
+            if (!userLikedVideos.has(videoId)) {
+                runTransaction(lRef, (curr) => (curr || 0) + 1);
+                runTransaction(lRefFeed, (curr) => (curr || 0) + 1);
+                userLikedVideos.add(videoId);
+                if (btn) btn.classList.add('liked');
+            } else {
+                runTransaction(lRef, (curr) => (curr > 0 ? curr - 1 : 0));
+                runTransaction(lRefFeed, (curr) => (curr > 0 ? curr - 1 : 0));
+                userLikedVideos.delete(videoId);
+                if (btn) btn.classList.remove('liked');
+            }
+        };
+
+        // Toggle Save Video Reel (Gold/Yellow Bookmark Color)
+        window.toggleSaveVideo = function(videoId) {
+            const saveRef = ref(db, `savedReels/${myCreatorId}/${videoId}`);
+            const btn = document.getElementById('save-btn-' + videoId);
+
+            if (savedVideoIds.has(videoId)) {
+                remove(saveRef).then(() => {
+                    savedVideoIds.delete(videoId);
+                    showAlert("ভিডিওটি সেভ থেকে সরানো হয়েছে!");
+                    if (btn) btn.classList.remove('saved');
+                });
+            } else {
+                set(saveRef, { savedAt: Date.now() }).then(() => {
+                    savedVideoIds.add(videoId);
+                    showAlert("ভিডিওটি সেভ করা হয়েছে!");
+                    if (btn) btn.classList.add('saved');
+                });
+            }
+        };
+
+        // Render Feed Reels
+        onValue(ref(db, 'videoList'), (snap) => {
+            liveVideoData = [];
+            snap.forEach(child => liveVideoData.push(child.val()));
+            renderHomeFeed(liveVideoData.reverse());
+        });
+
+        function renderHomeFeed(data) {
+            const container = document.getElementById('reelsContainer');
+            container.innerHTML = '';
+
+            data.forEach(item => {
+                const reel = document.createElement('div');
+                reel.className = 'reel-wrapper';
+                reel.id = `card-${item.id}`;
+
+                const isSaved = savedVideoIds.has(item.id);
+                const savedClass = isSaved ? 'saved' : '';
+                const isLiked = userLikedVideos.has(item.id);
+                const likedClass = isLiked ? 'liked' : '';
+
+                let followedCreators = JSON.parse(localStorage.getItem('followedCreators') || '[]');
+                const showFollowBadge = (item.userId !== myCreatorId && !followedCreators.includes(item.userId));
+                const followBadgeStyle = showFollowBadge ? 'display: flex;' : 'display: none;';
+
+                const watchFullBtnMarkup = item.watchFullUrl 
+                    ? `<a href="${item.watchFullUrl}" target="_blank" class="watch-full-btn"><i class="fas fa-play"></i> Watch Full Video</a>` 
+                    : '';
+
+                reel.innerHTML = `
+                    <div class="overlay-vignette"></div>
+                    <div class="play-overlay" id="play-${item.id}"><i class="fas fa-play-circle"></i></div>
+                    
+                    <div class="media-container">
+                         ${getMediaMarkup(item)}
+                         <div class="click-capture" id="capture-${item.id}"></div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="avatar-container">
+                            <div class="avatar-circle" onclick="window.switchView('profile', '${item.userId}')">
+                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" id="author-img-${item.id}" alt="Avatar">
+                            </div>
+                            <div class="follow-badge" id="follow-btn-${item.id}" style="${followBadgeStyle}" onclick="window.followUser('${item.userId}', '${item.id}')"><i class="fas fa-plus"></i></div>
+                        </div>
+                        <div class="action-item"><div class="icon-circle"><i class="fas fa-eye"></i></div><p id="view-${item.id}">0</p></div>
+                        
+                        <!-- 1 Reaction Heart Button (UNREACTED = STRICTLY WHITE) -->
+                        <div class="action-item ${likedClass}" id="like-btn-${item.id}" onclick="window.toggleLikeVideo('${item.id}')">
+                            <div class="icon-circle"><i class="fas fa-heart"></i></div>
+                            <p id="likes-${item.id}">0</p>
+                        </div>
+                        
+                        <div class="action-item" id="comment-trigger-${item.id}"><div class="icon-circle"><i class="fas fa-comment-dots"></i></div><p id="comm-${item.id}">0</p></div>
+                        
+                        <!-- Save Reel Gold/Yellow Button -->
+                        <div class="action-item ${savedClass}" id="save-btn-${item.id}" onclick="window.toggleSaveVideo('${item.id}')">
+                            <div class="icon-circle"><i class="fas fa-bookmark"></i></div>
+                            <p>Save</p>
+                        </div>
+                    </div>
+
+                    <div class="content-details">
+                        <h2 style="cursor:pointer;" onclick="window.switchView('profile', '${item.userId}')">${item.username || 'Creator'} <i class="fas fa-check-circle verified-tick"></i></h2>
+                        <p class="video-title">${item.title || ''}</p>
+                        ${watchFullBtnMarkup}
+                    </div>
+                `;
+
+                container.appendChild(reel);
+
+                // Fetch Realtime Profile Picture for Creator
+                if (item.userId) {
+                    onValue(ref(db, `creators/${item.userId}/profilePic`), (picSnap) => {
+                        const avatarUrl = picSnap.val();
+                        const targetImg = document.getElementById(`author-img-${item.id}`);
+                        if (avatarUrl && targetImg) targetImg.src = avatarUrl;
+                    });
+                }
+
+                const captureArea = document.getElementById(`capture-${item.id}`);
+                const videoEl = document.getElementById(`video-${item.id}`);
+                const playOverlay = document.getElementById(`play-${item.id}`);
+
+                captureArea.addEventListener('click', () => {
+                    if (videoEl && videoEl.tagName === 'VIDEO') {
+                        if (videoEl.paused) {
+                            videoEl.play();
+                            if(playOverlay) playOverlay.style.display = 'none';
+                            runTransaction(ref(db, 'videos/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                            runTransaction(ref(db, 'videoList/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                        } else {
+                            videoEl.pause();
+                            if(playOverlay) playOverlay.style.display = 'flex';
+                        }
+                    } else {
+                        runTransaction(ref(db, 'videos/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                        runTransaction(ref(db, 'videoList/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                    }
+                });
+
+                document.getElementById(`comment-trigger-${item.id}`).onclick = () => window.openComments(item.id);
+
+                onValue(ref(db, 'videos/' + item.id), (vSnap) => {
+                    const val = vSnap.val() || {};
+                    const vCount = document.getElementById(`view-${item.id}`);
+                    const lCount = document.getElementById(`likes-${item.id}`);
+                    const cCount = document.getElementById(`comm-${item.id}`);
+
+                    if (vCount) vCount.innerText = formatNumber(val.views || 0);
+                    if (lCount) lCount.innerText = formatNumber(val.likes || 0);
+                    if (cCount) cCount.innerText = formatNumber(val.commentsCount || 0);
+                });
+            });
+        }
+
+        // Follow User System
+        window.followUser = function(targetUserId, reelId) {
+            if (targetUserId === myCreatorId) {
+                showAlert("নিজের অ্যাকাউন্ট ফলো করা সম্ভব নয়!");
+                return;
+            }
+
+            let localFollowed = JSON.parse(localStorage.getItem('followedCreators') || '[]');
+            if (!localFollowed.includes(targetUserId)) {
+                localFollowed.push(targetUserId);
+                localStorage.setItem('followedCreators', JSON.stringify(localFollowed));
+            }
+
+            const badge = document.getElementById(`follow-btn-${reelId}`);
+            if (badge) badge.classList.add('followed');
+
+            onValue(ref(db, 'creators/' + myCreatorId), (mySnap) => {
+                const myData = mySnap.val() || {};
+                set(ref(db, `creatorFollowers/${targetUserId}/${myCreatorId}`), {
+                    id: myCreatorId,
+                    name: myData.name || tgUser.first_name,
+                    profilePic: myData.profilePic || tgUser.photo_url || ""
+                });
+            }, { onlyOnce: true });
+
+            onValue(ref(db, 'creators/' + targetUserId), (targetSnap) => {
+                const targetData = targetSnap.val() || {};
+                set(ref(db, `creatorFollowing/${myCreatorId}/${targetUserId}`), {
+                    id: targetUserId,
+                    name: targetData.name || "Creator",
+                    profilePic: targetData.profilePic || ""
+                });
+            }, { onlyOnce: true });
+
+            runTransaction(ref(db, `creators/${targetUserId}/followers`), (curr) => (curr || 0) + 1);
+            runTransaction(ref(db, `creators/${myCreatorId}/following`), (curr) => (curr || 0) + 1).then(() => {
+                showAlert("ফলো করা সফল হয়েছে!");
+            });
+        };
+
+        // Render Profile Data (Bio, Stats, Social Links)
+        function renderProfileData(userId) {
+            const isMe = (userId === myCreatorId);
+            document.getElementById('profPicEditBtn').style.display = isMe ? 'flex' : 'none';
+            document.getElementById('profNameEditBtn').style.display = isMe ? 'inline-block' : 'none';
+
+            onValue(ref(db, 'creators/' + userId), (snap) => {
+                const data = snap.val() || {};
+                document.getElementById('profName').innerText = data.name || "Creator";
+                document.getElementById('profBio').innerText = data.bio || (isMe ? "বায়ো সেট করতে এখানে আলতো চাপুন..." : "No bio specified");
+                if (data.profilePic) document.getElementById('profImg').src = data.profilePic;
+
+                document.getElementById('statFollowers').innerText = formatNumber(data.followers || 0);
+                document.getElementById('statFollowing').innerText = formatNumber(data.following || 0);
+
+                setupSocialBtn('linkWeb', data.socials?.web, isMe);
+                setupSocialBtn('linkTg', data.socials?.telegram, isMe);
+                setupSocialBtn('linkWa', data.socials?.whatsapp, isMe);
+            });
+
+            onValue(ref(db, 'videos'), (statsSnap) => {
+                const allStats = statsSnap.val() || {};
+                let accumulatedViews = 0;
+                let accumulatedLikes = 0;
+
+                const myVideos = liveVideoData.filter(v => v.userId === userId);
+                myVideos.forEach(v => {
+                    const stats = allStats[v.id] || { views: 0, likes: 0 };
+                    accumulatedViews += (stats.views || 0);
+                    accumulatedLikes += (stats.likes || 0);
+                });
+
+                document.getElementById('statViews').innerText = formatNumber(accumulatedViews);
+                document.getElementById('statLikes').innerText = formatNumber(accumulatedLikes);
+            });
+
+            renderProfileGrid();
+        }
+
+        // Render Profile Grid
+        function renderProfileGrid() {
+            const gridContainer = document.getElementById('profileVideoGrid');
+            gridContainer.innerHTML = '';
+
+            let listToRender = [];
+            if (activeProfileSection === 'uploaded') {
+                listToRender = liveVideoData.filter(v => v.userId === currentViewingProfileId);
+            } else {
+                listToRender = liveVideoData.filter(v => savedVideoIds.has(v.id));
+            }
+
+            if (listToRender.length === 0) {
+                gridContainer.innerHTML = `<p style="grid-column: span 3; text-align:center; padding:30px; font-size:12px; color:#555;">${activeProfileSection === 'uploaded' ? 'কোনো আপলোড করা ভিডিও নেই' : 'কোনো সেভ করা ভিডিও নেই'}</p>`;
+                return;
+            }
+
+            onValue(ref(db, 'videos'), (statsSnap) => {
+                const allStats = statsSnap.val() || {};
+                gridContainer.innerHTML = '';
+
+                listToRender.forEach(v => {
+                    const stats = allStats[v.id] || { views: v.views || 0 };
+                    const item = document.createElement('div');
+                    item.className = 'grid-item';
+                    
+                    const thumbUrl = v.thumb || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400";
+
+                    item.innerHTML = `
+                        <img src="${thumbUrl}" alt="Thumbnail">
+                        <div class="grid-views"><i class="fas fa-play"></i> ${formatNumber(stats.views || 0)}</div>
+                    `;
+                    
+                    item.addEventListener('click', () => {
+                        window.switchView('home');
+                        setTimeout(() => {
+                            const target = document.getElementById(`card-${v.id}`);
+                            if (target) target.scrollIntoView({ behavior: 'auto' });
+                        }, 200);
+                    });
+
+                    gridContainer.appendChild(item);
+                });
+            });
+        }
+
+        // Setup Social Buttons
+        function setupSocialBtn(btnId, url, isOwner) {
+            const btn = document.getElementById(btnId);
+            if (!url) btn.classList.add('setup');
+            else btn.classList.remove('setup');
+
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+
+            newBtn.addEventListener('click', () => {
+                if (isOwner) {
+                    let inputUrl = prompt("সোশ্যাল লিংক পেস্ট করুন:", url || "https://");
+                    if (inputUrl !== null) {
+                        const path = `creators/${myCreatorId}/socials/${btnId === 'linkWeb' ? 'web' : btnId === 'linkTg' ? 'telegram' : 'whatsapp'}`;
+                        set(ref(db, path), inputUrl.trim()).then(() => {
+                            showAlert("সোশ্যাল লিংক আপডেট করা হয়েছে!");
+                            renderProfileData(myCreatorId);
+                        });
+                    }
+                } else {
+                    if (url) window.open(url, '_blank');
+                    else showAlert("কোনো লিংক দেওয়া নেই!");
+                }
+            });
+        }
+
+        // Editable Profile Name
+        window.editProfileName = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            const currentName = document.getElementById('profName').innerText;
+            const newName = prompt("নতুন প্রোফাইল নাম লিখুন:", currentName);
+            if (newName && newName.trim()) {
+                set(ref(db, `creators/${myCreatorId}/name`), newName.trim()).then(() => {
+                    showAlert("নাম পরিবর্তন করা হয়েছে!");
+                    renderProfileData(myCreatorId);
+                });
+            }
+        };
+
+        // Editable Profile Bio
+        window.editProfileBio = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            const currentBio = document.getElementById('profBio').innerText;
+            const newBio = prompt("নতুন বায়ো লিখুন:", currentBio);
+            if (newBio !== null) {
+                set(ref(db, `creators/${myCreatorId}/bio`), newBio.trim()).then(() => {
+                    showAlert("বায়ো আপডেট করা হয়েছে!");
+                    renderProfileData(myCreatorId);
+                });
+            }
+        };
+
+        // Profile Picture Avatar Editor Modal
+        window.openProfilePicEditor = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            document.getElementById('editorInput').value = '';
+            document.getElementById('editorFileInput').value = '';
+            document.getElementById('editorModal').classList.add('active');
+        };
+
+        document.getElementById('btnCancelEditor').onclick = () => {
+            document.getElementById('editorModal').classList.remove('active');
+        };
+
+        document.getElementById('btnSaveEditor').onclick = async () => {
+            const fileInput = document.getElementById('editorFileInput').files[0];
+            let urlVal = document.getElementById('editorInput').value.trim();
+
+            if (fileInput) {
+                try {
+                    showAlert("ছবি আপলোড করা হচ্ছে...");
+                    urlVal = await window.uploadToCatboxAPI(fileInput, null);
+                } catch(e) {
+                    showAlert("ছবি আপলোড ব্যর্থ হয়েছে!");
+                    return;
+                }
+            }
+
+            if (urlVal) {
+                set(ref(db, `creators/${myCreatorId}/profilePic`), urlVal).then(() => {
+                    showAlert("প্রোফাইল পিকচার আপডেট হয়েছে!");
+                    document.getElementById('editorModal').classList.remove('active');
+                    renderProfileData(myCreatorId);
+                });
+            } else {
+                showAlert("ছবি সিলেক্ট করুন বা লিংক দিন!");
+            }
+        };
+
+        // Search Bar Functionality
+        window.handleSearchUser = function(e) {
+            const query = e.target.value.trim().toLowerCase();
+            if ((e.key === 'Enter' || query.length > 0) && query) {
+                const container = document.getElementById('searchResultsContainer');
+                container.innerHTML = '';
+
+                onValue(ref(db, 'creators'), (snap) => {
+                    let found = false;
+                    snap.forEach(child => {
+                        const creator = child.val();
+                        if ((creator.name && creator.name.toLowerCase().includes(query)) || (creator.username && creator.username.toLowerCase().includes(query)) || child.key.includes(query)) {
+                            found = true;
+                            const creatorReels = liveVideoData.filter(v => v.userId === child.key).slice(0, 3);
+                            
+                            let reelsGridHtml = '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:8px;">';
+                            creatorReels.forEach(r => {
+                                reelsGridHtml += `<div class="grid-item" style="height:110px;" onclick="window.closeSearchModal(); window.switchView('home');"><img src="${r.thumb || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200'}"></div>`;
+                            });
+                            reelsGridHtml += '</div>';
+
+                            container.innerHTML += `
+                                <div class="search-results-box">
+                                    <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="window.closeSearchModal(); window.switchView('profile', '${child.key}');">
+                                        <img src="${creator.profilePic || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" style="width:40px; height:40px; border-radius:50%; border:1px solid #fff;">
+                                        <div>
+                                            <div style="font-weight:800; color:#fff;">${creator.name || 'Creator'}</div>
+                                            <div style="font-size:10px; color:#888;">ID: ${child.key}</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size:11px; color:#aaa; margin-top:8px;">আপলোড করা রিল সিরিজ:</div>
+                                    ${reelsGridHtml}
+                                </div>
+                            `;
+                        }
+                    });
+
+                    if (!found) {
+                        container.innerHTML = `<p style="text-align:center; padding:20px; color:#777;">কোনো ইউজার খুঁজে পাওয়া যায়নি</p>`;
+                    }
+                }, { onlyOnce: true });
+            }
+        };
+
+        // Followers / Following List Directory
+        window.viewRelations = function(type) {
+            const listContainer = document.getElementById('relationListContainer');
+            listContainer.innerHTML = '';
+            document.getElementById('relationModalTitle').innerText = type === 'followers' ? "ফলোয়ার্স তালিকা" : "ফলোয়িং তালিকা";
+
+            const path = type === 'followers' ? `creatorFollowers/${currentViewingProfileId}` : `creatorFollowing/${currentViewingProfileId}`;
+            onValue(ref(db, path), (snap) => {
+                if (!snap.exists()) {
+                    listContainer.innerHTML = `<p style="text-align:center; padding:20px; color:#555;">কোনো রেকর্ড নেই</p>`;
+                    return;
+                }
+                snap.forEach(child => {
+                    const record = child.val();
+                    listContainer.innerHTML += `
+                        <div class="relation-item" onclick="window.closeRelations(); window.switchView('profile', '${record.id}')">
+                            <img class="relation-avatar" src="${record.profilePic || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}">
+                            <div>
+                                <div class="relation-name">${record.name || 'User'}</div>
+                                <div class="relation-id">ID: ${record.id}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }, { onlyOnce: true });
+
+            document.getElementById('relationListModal').classList.add('active');
+        };
+
+        window.closeRelations = () => document.getElementById('relationListModal').classList.remove('active');
+
+        // THREADED COMMENTS SYSTEM (WITH REPLIES AND COMMENT LIKES)
+        window.openComments = (id) => {
+            currentVideoId = id;
+            window.cancelReply();
+            document.getElementById('commentBox').classList.add('active');
+            
+            onValue(ref(db, 'comments/' + id), (snap) => {
+                const list = document.getElementById('commentList');
+                list.innerHTML = '';
+                
+                const comments = [];
+                snap.forEach(c => {
+                    comments.push({ key: c.key, ...c.val() });
+                });
+
+                const parents = comments.filter(c => !c.parentId);
+                const replies = comments.filter(c => c.parentId);
+
+                if (parents.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:#666; padding:20px; font-size:12px;">কোনো মন্তব্য নেই। প্রথম মন্তব্য করুন!</p>';
+                    return;
+                }
+
+                parents.forEach(p => {
+                    const localLiked = localStorage.getItem('comment_liked_' + p.key) === 'true';
+                    const activeClass = localLiked ? 'liked' : '';
+                    
+                    list.innerHTML += `
+                        <div class="comment-item" id="comment-${p.key}">
+                            <div class="comment-meta">
+                                <span>${p.author || 'User'}</span>
+                            </div>
+                            <div class="comment-text">${p.text}</div>
+                            <div class="comment-actions">
+                                <span class="comment-action-btn ${activeClass}" id="comment-like-${p.key}" onclick="window.likeComment('${p.key}')"><i class="fas fa-heart"></i> ${p.likes || 0}</span>
+                                <span class="comment-action-btn" onclick="window.setReplyTarget('${p.key}', '${p.author || 'User'}')"><i class="fas fa-reply"></i> Reply</span>
+                            </div>
+                        </div>
+                    `;
+
+                    const currentReplies = replies.filter(r => r.parentId === p.key);
+                    currentReplies.forEach(r => {
+                        const localChildLiked = localStorage.getItem('comment_liked_' + r.key) === 'true';
+                        const activeChildClass = localChildLiked ? 'liked' : '';
+                        
+                        list.innerHTML += `
+                            <div class="comment-item reply-item" id="comment-${r.key}">
+                                <div class="comment-meta">
+                                    <span>${r.author || 'User'}</span>
+                                    <span class="reply-to-tag">reply to @${p.author || 'User'}</span>
+                                </div>
+                                <div class="comment-text">${r.text}</div>
+                                <div class="comment-actions">
+                                    <span class="comment-action-btn ${activeChildClass}" id="comment-like-${r.key}" onclick="window.likeComment('${r.key}')"><i class="fas fa-heart"></i> ${r.likes || 0}</span>
+                                    <span class="comment-action-btn" onclick="window.setReplyTarget('${p.key}', '${r.author || 'User'}')"><i class="fas fa-reply"></i> Reply</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+            });
+        };
+
+        window.setReplyTarget = (commentId, authorName) => {
+            currentParentCommentId = commentId;
+            const indicator = document.getElementById('replyIndicator');
+            const label = document.getElementById('replyIndicatorText');
+            label.innerText = `@${authorName}-কে রিপ্লাই দেওয়া হচ্ছে...`;
+            indicator.style.display = 'flex';
+            document.getElementById('userComment').focus();
+        };
+
+        window.cancelReply = () => {
+            currentParentCommentId = "";
+            document.getElementById('replyIndicator').style.display = 'none';
+        };
+
+        window.likeComment = (commentId) => {
+            const path = `comments/${currentVideoId}/${commentId}/likes`;
+            const isLiked = localStorage.getItem('comment_liked_' + commentId) === 'true';
+
+            if (!isLiked) {
+                runTransaction(ref(db, path), (curr) => (curr || 0) + 1).then(() => {
+                    localStorage.setItem('comment_liked_' + commentId, 'true');
+                });
+            } else {
+                runTransaction(ref(db, path), (curr) => (curr > 0 ? curr - 1 : 0)).then(() => {
+                    localStorage.removeItem('comment_liked_' + commentId);
+                });
+            }
+        };
+
+        document.getElementById('closeCommentsBtn').onclick = () => document.getElementById('commentBox').classList.remove('active');
         
-        <button class="upload-close" onclick="go('home')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        
-        <div class="upload-rightbar">
-          <button class="ubtn" onclick="triggerFileSelect()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload File</button>
-          <button class="ubtn" onclick="toast('Camera Flipped')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Flip</button>
-          <button class="ubtn" onclick="toast('Speed 1x')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Speed</button>
-        </div>
-
-        <button class="recordbtn" id="recordbtn" onclick="openComposer()"><div class="dot"></div></button>
-        <input type="file" id="realFileInput" accept="video/*" style="display:none;" onchange="handleFileSelected(this)">
-      </div>
-
-      <div class="composer" id="composer">
-        <div class="composer-head">
-          <button class="backarrow" onclick="closeComposer()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          </button>
-          <h3 style="font-size:16px;font-weight:800;">Create Reel</h3>
-          <div style="width:22px"></div>
-        </div>
-        <div style="padding:16px;">
-          <textarea id="captionInput" placeholder="Write a caption... #trending"></textarea>
-        </div>
-        <button class="postbtn" id="publishBtn" onclick="publishReelToServer()">Publish Reel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCREEN 4: NOTIFICATIONS -->
-  <div class="screen" id="screen-notifications">
-    <div class="headerbar">
-      <button class="backarrow" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
-      <h2>Notifications</h2>
-      <div></div>
-    </div>
-    <div class="screen-body" id="notiflist"></div>
-    <div class="bottomnav" id="nav-notif"></div>
-  </div>
-
-  <!-- SCREEN 5: USER PROFILE -->
-  <div class="screen" id="screen-profile">
-    <div class="screen-body">
-      <div class="profile-topbar">
-        <button class="backarrow" onclick="go('home')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        </button>
-        <button class="backarrow" onclick="go('settings')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.36.62.99 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        </button>
-      </div>
-      <div class="profile-head" id="profileHeader"></div>
-      <div class="profile-actions" id="profileActions"></div>
-      
-      <div class="profiletabs" id="profileTabsContainer">
-        <div class="pt active" id="pt-uploads" onclick="switchProfileTab('uploads', this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          <span>Uploads</span>
-        </div>
-        <div class="pt" id="pt-liked" onclick="switchProfileTab('liked', this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
-          <span>Liked</span>
-        </div>
-        <div class="pt" id="pt-saved" onclick="switchProfileTab('saved', this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-          <span>Saved</span>
-        </div>
-      </div>
-
-      <div class="reelgrid" id="profilegrid"></div>
-    </div>
-    <div class="bottomnav" id="nav-profile"></div>
-  </div>
-
-  <!-- EDIT PROFILE MODAL -->
-  <div class="edit-modal" id="editProfileModal">
-    <div class="edit-card">
-      <div class="edit-header">
-        <h3 style="font-size:16px; font-weight:800;">Edit Profile</h3>
-        <button class="backarrow" onclick="closeEditProfile()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-
-      <div class="telegram-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.97 9.28c-.15.68-.55.84-1.12.52l-3.01-2.22-1.45 1.4c-.16.16-.3.3-.61.3l.22-3.05 5.56-5.02c.24-.22-.05-.34-.37-.13l-6.87 4.33-2.96-.92c-.64-.2-.65-.64.13-.95l11.57-4.46c.53-.19 1 .13.88.92z"/></svg>
-        Telegram WebApp Storage Synced
-      </div>
-
-      <div class="avatar-edit-box">
-        <img id="editAvatarPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80">
-        <span style="font-size:11px; color:var(--purple); font-weight:700; cursor:pointer;" onclick="changeAvatarPreset()">Change Profile Photo</span>
-      </div>
-
-      <div class="form-group">
-        <label>Name (Telegram ID Name)</label>
-        <input id="editNameInput" placeholder="Enter Name">
-      </div>
-      <div class="form-group">
-        <label>Username (Handle)</label>
-        <input id="editHandleInput" placeholder="@username">
-      </div>
-      <div class="form-group">
-        <label>Bio</label>
-        <input id="editBioInput" placeholder="Enter your bio">
-      </div>
-      <div class="form-group">
-        <label>Profile Picture URL</label>
-        <input id="editAvatarUrl" placeholder="Image URL">
-      </div>
-
-      <button class="postbtn" style="margin:10px 0 0 0; width:100%;" onclick="saveEditProfile()">Save Changes</button>
-    </div>
-  </div>
-
-  <!-- COMMENTS SCREEN -->
-  <div class="screen" id="screen-comments">
-    <div class="headerbar">
-      <button class="backarrow" onclick="go('home')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      </button>
-      <h2 id="commentCount">Comments</h2>
-      <div></div>
-    </div>
-    <div class="screen-body" id="commentslist"></div>
-    <div class="commentinput">
-      <input id="commentInputBox" placeholder="Add a comment...">
-      <button onclick="addComment()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- INBOX & CHAT SCREEN -->
-  <div class="screen" id="screen-inbox">
-    <div class="headerbar">
-      <button class="backarrow" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
-      <h2>Inbox Messages</h2>
-      <div style="width:20px"></div>
-    </div>
-    <div class="screen-body" id="chatlist"></div>
-    <div class="bottomnav" id="nav-inbox"></div>
-  </div>
-
-  <div class="screen" id="screen-chatview">
-    <div class="chat-header" id="chatHeader"></div>
-    <div class="chat-messages" id="chatMessages"></div>
-    <div class="chat-inputbar">
-      <input id="chatInputBox" placeholder="Send a message...">
-      <button onclick="sendChatMessage()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- SETTINGS SCREEN -->
-  <div class="screen" id="screen-settings">
-    <div class="headerbar">
-      <button class="backarrow" onclick="go('profile')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
-      <h2>Settings</h2>
-      <div></div>
-    </div>
-    <div class="screen-body">
-      <div style="padding:12px 16px; color:var(--text-dim); font-size:12px; font-weight:700;">PREFERENCES</div>
-      <div class="setting-item">
-        <span>Push Notifications</span>
-        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span>Private Account</span>
-        <label class="switch"><input type="checkbox"><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span>Save Reels to Gallery</span>
-        <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
-      </div>
-      
-      <div style="padding:20px 16px;">
-        <button class="postbtn" style="margin:0; width:100%; background:rgba(255,42,116,0.15); border:1px solid var(--pink); color:var(--pink);" onclick="toast('Logged out successfully')">Log Out</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SHARE SHEET MODAL -->
-  <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
-    <div class="share-sheet">
-      <h3 style="font-size:16px; font-weight:700; text-align:center;">Share Reel To</h3>
-      <div class="share-grid">
-        <div class="share-item" onclick="execShare('Copy Link')">
-          <div class="share-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div>
-          <span>Copy Link</span>
-        </div>
-        <div class="share-item" onclick="execShare('WhatsApp')">
-          <div class="share-icon" style="background:#25D366; color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg></div>
-          <span>WhatsApp</span>
-        </div>
-        <div class="share-item" onclick="execShare('Direct Message')">
-          <div class="share-icon" style="background:var(--grad);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
-          <span>Message</span>
-        </div>
-        <div class="share-item" onclick="execShare('More')">
-          <div class="share-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div>
-          <span>More</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast">Saved</div>
-</div>
-
-<script>
-// 🔴 আপনার Render.com এর ব্যাকএন্ড সার্ভার লিংক এখানে বসাবেন
-const BACKEND_URL = "https://your-bot-server.onrender.com";
-
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-
-const USERS = {
-  'me': { id:'me', name: "My Profile", handle: "@myusername", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80", bio: "Creating content & enjoying life ✨", followers: 1540, following: 320, likes: "24.5K", isFollowing: false },
-  'jessicaalba': { id:'jessicaalba', name: "Jessica Alba", handle: "@jessicaalba", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&q=80", bio: "Live your life & enjoy every moment ✨", followers: 1200000, following: 129, likes: "45.6M", isFollowing: false },
-  'dustinw': { id:'dustinw', name: "Dustin W.", handle: "@dustinw", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80", bio: "Traveler & Filmmaker 📸", followers: 45200, following: 210, likes: "1.2M", isFollowing: true }
-};
-
-let REELS = [];
-let selectedVideoFile = null;
-
-const COMMENTS_DATA = {
-  1: [
-    { userId: 'dustinw', text: "Amazing shot! 🔥", time: "2m ago", likes: 32, liked: false }
-  ]
-};
-
-const CHATS = {
-  'jessicaalba': [
-    { sender: 'them', text: "Hey! Loved your recent reel 🔥", time: "10:30 AM", read: true },
-    { sender: 'me', text: "Thank you so much Jessica!", time: "10:32 AM", read: true }
-  ]
-};
-
-let currentFeedTab = 'foryou';
-let activeProfileUserId = 'me';
-let activeProfileTab = 'uploads';
-let activeChatUserId = null;
-let activeShareReelId = null;
-
-function fmt(n){ if(!n) return '0'; if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return n; }
-
-const NAV_ICONS = {
-  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>`,
-  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-  notif: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>`,
-  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`
-};
-
-const NAV_ITEMS = [
-  {key:'home', icon:'home'},
-  {key:'search', icon:'search'},
-  {key:'upload', icon:'plus', isPlus:true},
-  {key:'notifications', icon:'notif'},
-  {key:'profile', icon:'profile'}
-];
-
-function renderNav(containerId, activeKey){
-  const el = document.getElementById(containerId);
-  if(!el) return;
-  el.innerHTML = NAV_ITEMS.map(it => {
-    if(it.isPlus){
-      return `<button class="navbtn" onclick="go('upload')"><span class="plusWrap">${NAV_ICONS.plus}</span></button>`;
-    }
-    const clickHandler = it.key==='profile' ? `openProfile('me')` : `go('${it.key}')`;
-    return `<button class="navbtn ${activeKey===it.key?'active':''}" onclick="${clickHandler}">${NAV_ICONS[it.icon]}</button>`;
-  }).join('');
-}
-
-['nav-home','nav-search','nav-notif','nav-profile','nav-inbox'].forEach(id=>{
-  const map = {'nav-home':'home','nav-search':'search','nav-notif':'notifications','nav-profile':'profile','nav-inbox':null};
-  renderNav(id, map[id]);
-});
-
-async function initApp() {
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/sync-user`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-telegram-init-data': tg.initData
-      }
-    });
-    const data = await res.json();
-    if(data.success && data.user) {
-      USERS['me'].name = data.user.displayName;
-      USERS['me'].handle = data.user.username;
-      USERS['me'].avatar = data.user.avatar || USERS['me'].avatar;
-    }
-    loadFeedFromServer();
-  } catch(e) {
-    console.error("User Sync Error:", e);
-    loadFeedFromServer();
-  }
-}
-
-async function loadFeedFromServer() {
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/feed`, {
-      headers: { 'x-telegram-init-data': tg.initData }
-    });
-    const data = await res.json();
-
-    if(data.success && data.reels.length > 0) {
-      REELS = data.reels.map(r => ({
-        id: r.reelId,
-        userId: r.ownerId === String(tg.initDataUnsafe?.user?.id) ? 'me' : 'jessicaalba',
-        videoUrl: r.videoUrl,
-        caption: r.caption,
-        music: `Original Sound - ${r.ownerName || 'User'}`,
-        likes: r.likesCount || 0,
-        liked: false,
-        saved: false
-      }));
-    }
-    renderFeed();
-    renderSearch();
-  } catch(e) {
-    console.error("Feed Fetch Error:", e);
-    renderFeed();
-  }
-}
-
-function go(screenId){
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + screenId).classList.add('active');
-}
-
-function switchFeedTab(tabName, el){
-  currentFeedTab = tabName;
-  document.querySelectorAll('.feed-toptabs .tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  renderFeed();
-}
-
-function renderFeed(){
-  const feed = document.getElementById('feed');
-  let displayedReels = REELS;
-
-  if(displayedReels.length === 0){
-    feed.innerHTML = `<div style="text-align:center; padding:120px 20px; color:var(--text-dim);">এখনও কোনো রিলস আপলোড হয়নি। আপনার প্রথম রিলসটি আপলোড করুন!</div>`;
-    return;
-  }
-
-  feed.innerHTML = displayedReels.map(r => {
-    const user = USERS[r.userId] || { name: 'User', handle: '@user', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80' };
-    return `
-    <div class="reel" data-id="${r.id}">
-      <video class="bg-media" src="${r.videoUrl}" loop playsinline onclick="toggleVideoPlay(this)"></video>
-      <div class="double-tap-heart" id="pop-heart-${r.id}">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      </div>
-      
-      <div class="reel-side">
-        <div class="avatarWrap">
-          <div class="avatarBtn" onclick="openProfile('${user.id}')"><img src="${user.avatar}"></div>
-        </div>
-
-        <button class="sidebtn ${r.liked?'liked':''}" onclick="toggleLike('${r.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
-          <span class="count-label">${fmt(r.likes)}</span>
-        </button>
-
-        <button class="sidebtn" onclick="openComments('${r.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-          <span class="count-label">${(COMMENTS_DATA[r.id]||[]).length}</span>
-        </button>
-
-        <button class="sidebtn" onclick="openShareModal('${r.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          <span class="count-label">Share</span>
-        </button>
-
-        <button class="sidebtn ${r.saved?'saved':''}" onclick="toggleSaveReel('${r.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-        </button>
-      </div>
-
-      <div class="reel-bottom">
-        <div class="uname" onclick="openProfile('${user.id}')">${user.handle} <svg width="13" height="13" viewBox="0 0 24 24" fill="#3b82f6"><circle cx="12" cy="12" r="10"/></svg></div>
-        <div class="caption">${r.caption}</div>
-        <div class="music"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> ${r.music}</div>
-      </div>
-    </div>`;
-  }).join('');
-
-  setupObserver();
-}
-
-function setupObserver() {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const vid = entry.target.querySelector('video');
-      if(vid) {
-        if(entry.isIntersecting) vid.play().catch(()=>{});
-        else vid.pause();
-      }
-    });
-  }, { threshold: 0.6 });
-
-  document.querySelectorAll('.reel').forEach(r => observer.observe(r));
-}
-
-function toggleVideoPlay(vid) { vid.paused ? vid.play() : vid.pause(); }
-
-function toggleLike(reelId){
-  const r = REELS.find(x => x.id === reelId);
-  if(!r) return;
-  r.liked = !r.liked;
-  r.likes += r.liked ? 1 : -1;
-  renderFeed();
-}
-
-function toggleSaveReel(reelId){
-  const r = REELS.find(x => x.id === reelId);
-  if(!r) return;
-  r.saved = !r.saved;
-  toast(r.saved ? 'Reel Saved' : 'Removed from Saved');
-  renderFeed();
-}
-
-function triggerFileSelect() {
-  document.getElementById('realFileInput').click();
-}
-
-function handleFileSelected(input) {
-  if(input.files[0]) {
-    selectedVideoFile = input.files[0];
-    const url = URL.createObjectURL(selectedVideoFile);
-    
-    const previewImg = document.getElementById('uploadPreviewImg');
-    const previewVid = document.getElementById('uploadPreviewVid');
-    
-    previewImg.style.display = 'none';
-    previewVid.style.display = 'block';
-    previewVid.src = url;
-    previewVid.play();
-
-    toast('Video File Selected!');
-  }
-}
-
-function openComposer(){ 
-  if(!selectedVideoFile) {
-    return triggerFileSelect();
-  }
-  document.getElementById('composer').classList.add('show'); 
-}
-
-function closeComposer(){ document.getElementById('composer').classList.remove('show'); }
-
-async function publishReelToServer(){
-  const caption = document.getElementById('captionInput').value.trim() || "New Reel!";
-  const btn = document.getElementById('publishBtn');
-
-  if(!selectedVideoFile) {
-    return toast('Please select a video file first');
-  }
-
-  const formData = new FormData();
-  formData.append('video', selectedVideoFile);
-  formData.append('caption', caption);
-
-  btn.disabled = true;
-  btn.textContent = 'Uploading to Telegram...';
-
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/upload`, {
-      method: 'POST',
-      headers: { 'x-telegram-init-data': tg.initData },
-      body: formData
-    });
-    const data = await res.json();
-    if(data.success) {
-      toast('Reel Published Successfully!');
-      document.getElementById('captionInput').value = '';
-      selectedVideoFile = null;
-      closeComposer();
-      go('home');
-      loadFeedFromServer();
-    } else {
-      toast('Upload failed: ' + data.error);
-    }
-  } catch(e) {
-    toast('Upload error!');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Publish Reel';
-  }
-}
-
-function openProfile(userId){
-  activeProfileUserId = userId;
-  const u = USERS[userId] || USERS['me'];
-
-  document.getElementById('profileHeader').innerHTML = `
-    <img class="avatar" src="${u.avatar}">
-    <div class="name">${u.name} <svg width="15" height="15" viewBox="0 0 24 24" fill="#3b82f6"><circle cx="12" cy="12" r="10"/></svg></div>
-    <div class="handle">${u.handle}</div>
-    <div style="font-size:12px; color:#d0d0dc; margin-top:6px;">${u.bio || ''}</div>
-    <div class="stats">
-      <div class="stat"><b>${u.following}</b><span>Following</span></div>
-      <div class="stat"><b>${fmt(u.followers)}</b><span>Followers</span></div>
-      <div class="stat"><b>${u.likes}</b><span>Likes</span></div>
-    </div>
-  `;
-
-  document.getElementById('profileActions').innerHTML = userId === 'me' ? `
-    <button class="bigfollow" style="background:var(--card); border:1px solid var(--border);" onclick="openEditProfile()">Edit Profile</button>
-  ` : `
-    <button class="bigfollow" onclick="toast('Followed')">Follow</button>
-  `;
-
-  renderProfileGrid();
-  go('profile');
-}
-
-function switchProfileTab(tabName, el){
-  activeProfileTab = tabName;
-  document.querySelectorAll('.profiletabs .pt').forEach(t=>t.classList.remove('active'));
-  if(el) el.classList.add('active');
-  renderProfileGrid();
-}
-
-function renderProfileGrid(){
-  const container = document.getElementById('profilegrid');
-  if(REELS.length === 0){
-    container.innerHTML = `<div style="grid-column:span 3; text-align:center; padding:40px 20px; color:var(--text-dim); font-size:13px;">No uploads yet.</div>`;
-    return;
-  }
-
-  container.innerHTML = REELS.map(r => `
-    <div class="cell" onclick="go('home')"><video src="${r.videoUrl}"></video></div>
-  `).join('');
-}
-
-function openShareModal(reelId){
-  activeShareReelId = reelId;
-  document.getElementById('shareModal').classList.add('show');
-}
-function closeShareModal(e){
-  if(e.target === document.getElementById('shareModal')){
-    document.getElementById('shareModal').classList.remove('show');
-  }
-}
-function execShare(platform){
-  document.getElementById('shareModal').classList.remove('show');
-  toast(`Shared via ${platform}`);
-}
-
-function openComments(reelId){
-  go('comments');
-}
-
-function openEditProfile(){
-  const me = USERS['me'];
-  document.getElementById('editNameInput').value = me.name;
-  document.getElementById('editHandleInput').value = me.handle;
-  document.getElementById('editBioInput').value = me.bio || '';
-  document.getElementById('editAvatarUrl').value = me.avatar;
-  document.getElementById('editAvatarPreview').src = me.avatar;
-  document.getElementById('editProfileModal').classList.add('show');
-}
-
-function closeEditProfile(){
-  document.getElementById('editProfileModal').classList.remove('show');
-}
-
-function saveEditProfile(){
-  const me = USERS['me'];
-  me.name = document.getElementById('editNameInput').value.trim() || me.name;
-  me.handle = document.getElementById('editHandleInput').value.trim() || me.handle;
-  me.bio = document.getElementById('editBioInput').value.trim();
-  
-  closeEditProfile();
-  openProfile('me');
-  toast('Profile Updated!');
-}
-
-function renderSearch(){
-  document.getElementById('trendinggrid').innerHTML = REELS.map(r=>`
-    <div class="cell" onclick="go('home')"><video src="${r.videoUrl}"></video></div>
-  `).join('');
-}
-
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
-}
-
-renderNotifications();
-renderInbox();
-initApp();
-</script>
+        document.getElementById('postBtn').onclick = () => {
+            const input = document.getElementById('userComment');
+            const text = input.value.trim();
+            if (text && currentVideoId) {
+                onValue(ref(db, 'creators/' + myCreatorId + '/name'), (snap) => {
+                    const authorName = snap.val() || tgUser.first_name || "User";
+                    
+                    const commentPayload = {
+                        text: text,
+                        author: authorName,
+                        timestamp: Date.now(),
+                        likes: 0
+                    };
+
+                    if (currentParentCommentId) {
+                        commentPayload.parentId = currentParentCommentId;
+                    }
+
+                    push(ref(db, 'comments/' + currentVideoId), commentPayload).then(() => {
+                        runTransaction(ref(db, 'videos/' + currentVideoId + '/commentsCount'), (curr) => (curr || 0) + 1);
+                        runTransaction(ref(db, 'videoList/' + currentVideoId + '/commentsCount'), (curr) => (curr || 0) + 1);
+                        input.value = '';
+                        window.cancelReply();
+                    });
+                }, { onlyOnce: true });
+            }
+        };
+    </script>
 </body>
 </html>
