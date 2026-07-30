@@ -1,383 +1,1316 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Reelo - Telegram Reels Mini App</title>
-<!-- Telegram WebApp SDK -->
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- Firebase JS SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Sex TikTok - Creator Hub</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Open Graph (OG) Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Sex TikTok - Watch Viral Trending Reels">
+    <meta property="og:description" content="Watch high quality trending video reels.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=1080">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-black: #000000;
+            --card-bg: #0d0d0d;
+            --border-color: #222222;
+            --pink-red: #ff2b54;
+            --gold-yellow: #ffcc00;
+            --glass: rgba(20, 20, 20, 0.75);
+            --bg-grad: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.98) 100%);
+        }
 
-<style>
-  :root{
-    --bg:#07070a;
-    --card:#12121c;
-    --card2:#1a1a28;
-    --border:rgba(255,255,255,0.08);
-    --text:#f8f9fa;
-    --text-dim:#9d9dae;
-    --pink:#ff2a74;
-    --purple:#8b5cf6;
-    --blue:#3b82f6;
-    --grad: linear-gradient(135deg,#ff2a74,#8b5cf6,#3b82f6);
-    --glass: rgba(22, 22, 34, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.12);
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
-  
-  html, body {
-    margin: 0; padding: 0;
-    width: 100vw; height: 100vh;
-    background: #000; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: var(--text);
-  }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
 
-  .phone {
-    position: relative; width: 100vw; height: 100vh;
-    background: var(--bg); overflow: hidden;
-    display: flex; flex-direction: column;
-  }
+        body { 
+            background-color: var(--bg-black); 
+            color: #ffffff; 
+            overflow: hidden; 
+            width: 100%; 
+            height: 100vh; 
+            position: fixed; 
+        }
 
-  .screen{
-    position:absolute; inset:0; display:flex; flex-direction:column;
-    background:var(--bg); transform:translateX(100%);
-    transition:transform .3s cubic-bezier(.22,.61,.36,1); z-index:1;
-  }
-  .screen.active{transform:translateX(0); z-index:5;}
-  .screen-body{ flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom: 65px; scrollbar-width:none;}
-  .screen-body::-webkit-scrollbar{display:none;}
+        /* Views management */
+        .view-section {
+            display: none;
+            height: calc(100vh - 65px);
+            height: calc(100dvh - 65px);
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+        .view-section.active { display: block; }
 
-  /* 🔴 নেভিগেশন বারকে স্ক্রিনের নিচে ফিক্সড (Fixed) করার সিএসএস */
-  .bottomnav{
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 62px;
-    min-height: 62px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background: rgba(10,10,16,0.95);
-    border-top: 1px solid var(--border);
-    backdrop-filter: blur(20px);
-    z-index: 99;
-  }
-  .navbtn{ background:none; border:none; color:var(--text-dim); display:flex; flex-direction:column; align-items:center; cursor:pointer; padding:8px; }
-  .navbtn.active{color:#fff;}
-  .plusWrap{
-    width:42px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    background:var(--grad); box-shadow:0 0 15px rgba(255,42,116,0.5);
-  }
-  .plusWrap svg{width:20px;height:20px;stroke:#fff;}
+        /* Seamless scroll container for reels */
+        .reels-container {
+            height: 100%; 
+            width: 100%;
+            overflow-y: scroll; 
+            scroll-snap-type: y mandatory;
+            scroll-behavior: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .reels-container::-webkit-scrollbar { display: none; }
 
-  .feed{ height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; }
-  .reel{ position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden; background:#000; }
-  .reel video.bg-media{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-  .reel::after{ content:""; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 20%, transparent 50%, rgba(0,0,0,0.85) 100%); pointer-events:none;}
+        .reel-wrapper {
+            height: calc(100vh - 65px); 
+            height: calc(100dvh - 65px); 
+            width: 100vw; 
+            position: relative;
+            background: #000; 
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
 
-  .reel-bottom{position:absolute; bottom:85px; left:16px; right:75px; z-index:10; text-shadow:0 2px 4px rgba(0,0,0,0.8);}
-  .reel-bottom .uname{font-weight:700; font-size:15px;}
-  .reel-bottom .caption{font-size:13.5px; margin-top:6px; color:#f0f0f5;}
+        .media-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
 
-  .headerbar{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border);}
-  .headerbar h2{font-size:18px; font-weight:800;}
-  .backarrow{background:none;border:none;color:var(--text); cursor:pointer;}
+        .main-media { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
 
-  .profile-head{display:flex; flex-direction:column; align-items:center; padding:20px 16px;}
-  .profile-head .avatar{width:84px;height:84px;border-radius:50%; object-fit:cover; border:3px solid var(--pink);}
-  .stats{display:flex; gap:32px; margin-top:16px; text-align:center;}
+        .click-capture {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 8;
+            cursor: pointer;
+        }
 
-  .reelgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding-top:10px;}
-  .reelgrid .cell{position:relative; aspect-ratio:9/14; overflow:hidden; background:#111; cursor:pointer;}
-  .reelgrid .cell video{width:100%;height:100%;object-fit:cover;}
+        .play-overlay {
+            position: absolute; 
+            z-index: 10; 
+            font-size: 70px;
+            color: rgba(255, 255, 255, 0.9); 
+            pointer-events: none;
+            filter: drop-shadow(0 0 15px rgba(0,0,0,0.8));
+        }
 
-  .composer textarea{width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; color:#fff; padding:14px; min-height:90px; outline:none;}
-  .postbtn{margin:16px; border:none; border-radius:14px; padding:14px; background:var(--grad); color:#fff; font-weight:700; cursor:pointer;}
+        .overlay-vignette {
+            position: absolute; 
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-grad); 
+            pointer-events: none; 
+            z-index: 5;
+        }
 
-  .toast{position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:rgba(20,20,32,0.95); border:1px solid var(--border); color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; z-index:999; opacity:0; transition:.25s; pointer-events:none;}
-  .toast.show{opacity:1;}
-</style>
+        /* Top Navigation Header & Small Search Icon Button */
+        .top-nav {
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            padding: 14px 20px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            z-index: 1000; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+        }
+        .top-nav h1 { 
+            font-size: 20px; 
+            font-weight: 900; 
+            letter-spacing: -0.5px; 
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .top-search-btn {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s;
+        }
+        .top-search-btn:active { transform: scale(0.9); }
+
+        /* Sidebar Actions */
+        .sidebar {
+            position: absolute; 
+            right: 12px; 
+            bottom: 75px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+            z-index: 50;
+            align-items: center;
+        }
+        .avatar-container {
+            position: relative; width: 48px; height: 50px; margin-bottom: 6px;
+        }
+        .avatar-circle {
+            width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffffff; overflow: hidden; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+        }
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+        .follow-badge {
+            position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
+            width: 19px; height: 19px; background: #000000; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 10px; color: #ffffff; border: 1px solid #ffffff; cursor: pointer; z-index: 10;
+        }
+        .follow-badge.followed { transform: translateX(-50%) scale(0); opacity: 0; pointer-events: none; }
+
+        .action-item { text-align: center; cursor: pointer; transition: 0.2s; }
+        .action-item:active { transform: scale(0.85); }
+        .icon-circle {
+            width: 45px; height: 45px; background: var(--glass); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* DEFAULT UNREACTED ICON IS STRICTLY WHITE (#ffffff) */
+        .action-item i { 
+            font-size: 19px; 
+            color: #ffffff; 
+            transition: color 0.2s, transform 0.2s; 
+        }
+        .action-item p { font-size: 11px; font-weight: 700; margin-top: 4px; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+
+        /* REACTED / LIKED HEART IS STRICTLY PINK/RED (#ff2b54) */
+        .action-item.liked i { 
+            color: var(--pink-red) !important; 
+            animation: heartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* SAVED BOOKMARK IS STRICTLY GOLD/YELLOW (#ffcc00) */
+        .action-item.saved i { 
+            color: var(--gold-yellow) !important; 
+            animation: heartPop 0.3s ease-out;
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+
+        /* Content Details overlay */
+        .content-details { 
+            position: absolute; bottom: 75px; left: 18px; z-index: 40; max-width: 72%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+        }
+        .content-details h2 { font-size: 17px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+        .content-details .video-title { font-size: 13px; color: #ffffff; font-weight: 500; line-height: 1.4; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+        .watch-full-btn {
+            display: inline-flex; align-items: center; gap: 6px; background: #ffffff; color: #000000; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 11px; margin-top: 6px; text-transform: uppercase;
+        }
+
+        /* Bottom Navigation Bar (Original 3 Buttons) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: #000000; border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 1200;
+        }
+        .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #777777; font-size: 11px; font-weight: 700; cursor: pointer; flex: 1; height: 100%; }
+        .nav-tab i { font-size: 20px; margin-bottom: 4px; }
+        .nav-tab.active { color: #ffffff; }
+        .nav-tab.active i { color: #ffffff; }
+
+        /* Profile Layout */
+        .profile-wrapper { height: 100%; overflow-y: auto; padding: 75px 15px 80px 15px; }
+        .profile-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; }
+        .profile-img-container { position: relative; width: 90px; height: 90px; margin-bottom: 10px; }
+        .profile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; }
+        .edit-pic-btn {
+            position: absolute; bottom: 0; right: 0; background: #000; border: 1px solid #444; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; color: #fff;
+        }
+        .profile-name-box { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .profile-name { font-size: 22px; font-weight: 900; color: #ffffff; }
+        .edit-name-icon { font-size: 12px; color: #888; cursor: pointer; }
+        .profile-bio { font-size: 13px; color: #aaaaaa; max-width: 280px; margin: 6px 0 12px 0; cursor: pointer; }
+
+        .profile-stats { display: flex; gap: 16px; margin: 10px 0; justify-content: center; align-items: center; }
+        .stat-item { text-align: center; cursor: pointer; padding: 4px 10px; border-radius: 8px; }
+        .stat-num { font-size: 16px; font-weight: 800; color: #ffffff; }
+        .stat-label { font-size: 11px; color: #777777; }
+
+        /* 3 Social Buttons */
+        .social-links { display: flex; gap: 18px; margin: 12px 0 20px 0; }
+        .social-btn {
+            width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; border: 1px solid #333333; background: #111111; color: #fff;
+        }
+        .social-btn.web { background: #181818; color: #00f2ea; }
+        .social-btn.tg { background: #181818; color: #229ED9; }
+        .social-btn.wa { background: #181818; color: #25D366; }
+        .social-btn.setup { opacity: 0.4; border-style: dashed; }
+
+        /* Profile Grid Tabs */
+        .profile-tabs-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 15px; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px; }
+        .profile-tab-btn {
+            background: #111111; border: 1px solid #282828; color: #888888; padding: 8px 18px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+        }
+        .profile-tab-btn.active { background: #ffffff; color: #000000; border-color: #ffffff; }
+
+        .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .grid-item { aspect-ratio: 9/16; background: #080808; position: relative; border-radius: 6px; overflow: hidden; cursor: pointer; border: 1px solid #1a1a1a; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+        .grid-views { position: absolute; bottom: 6px; left: 6px; font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); color: #ffffff; }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #aaa; }
+        .form-group input { width: 100%; background: #121212; border: 1px solid #282828; border-radius: 10px; padding: 12px; color: #fff; outline: none; font-size: 14px; }
+        .btn-primary { background: #ffffff; color: #000000; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
+
+        /* Modals & Overlays */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(10px); }
+        .modal-overlay.active { display: flex; }
+        .modal-card { background: #0a0a0a; border: 1px solid #222222; width: 100%; max-width: 450px; border-radius: 20px; padding: 22px; max-height: 85vh; overflow-y: auto; position: relative; }
+
+        /* Followers Directory */
+        .relation-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: #121212; border: 1px solid #222; border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+        .relation-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .relation-name { font-size: 13px; font-weight: 800; color: #fff; }
+        .relation-id { font-size: 10px; color: #666; }
+
+        .search-results-box { background: #111; border: 1px solid #222; border-radius: 14px; padding: 14px; margin-bottom: 15px; }
+
+        /* Threaded Comments Styling */
+        .comment-box {
+            position: fixed; bottom: -100%; left: 0; width: 100%; height: 75vh;
+            background: #0a0a0a; z-index: 2000; border-radius: 25px 25px 0 0; padding: 20px; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column; border-top: 1px solid #222;
+        }
+        .comment-box.active { bottom: 0; }
+        .comment-list { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .comment-item {
+            margin-bottom: 12px; background: #121212; padding: 12px; border-radius: 12px; border: 1px solid #222222; font-size: 13px;
+        }
+        .comment-item.reply-item {
+            margin-left: 24px; border-left: 2px solid #ffffff; background: #0d0d0d; border-radius: 0 12px 12px 0;
+        }
+        .comment-meta { font-weight: 800; color: #ffffff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .comment-meta span.reply-to-tag { font-size: 10px; background: rgba(255, 255, 255, 0.1); color: #ccc; padding: 2px 6px; border-radius: 4px; }
+        .comment-text { font-size: 13px; color: #ddd; line-height: 1.4; }
+        .comment-actions { margin-top: 8px; display: flex; gap: 15px; font-size: 11px; color: #888888; }
+        .comment-action-btn { cursor: pointer; transition: 0.2s; }
+        .comment-action-btn:hover { color: #ffffff; }
+        .comment-action-btn.liked { color: var(--pink-red) !important; }
+        
+        .comment-reply-indicator {
+            background: rgba(255, 255, 255, 0.08); padding: 6px 12px; border-radius: 8px; font-size: 11px; color: #ccc; display: none; justify-content: space-between; align-items: center; margin-bottom: 6px;
+        }
+
+        .alert-toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ffffff; color: #000000;
+            padding: 10px 22px; border-radius: 30px; font-weight: 800; font-size: 12px; z-index: 5000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+    </style>
 </head>
 <body>
 
-<div class="phone">
+    <!-- Alert Toast -->
+    <div id="alertToast" class="alert-toast"></div>
 
-  <!-- SCREEN 1: HOME FEED -->
-  <div class="screen active" id="screen-home">
-    <div class="screen-body" style="padding:0;">
-      <div class="feed" id="feed">
-        <div style="text-align:center; padding-top:120px; color:var(--text-dim);">রিলস লোড হচ্ছে...</div>
-      </div>
+    <!-- Top Navigation Header (Brand Title + Small Search Icon Button ONLY ON HOME) -->
+    <div class="top-nav">
+        <h1 id="logoHeader">Sex TikTok</h1>
+        <div class="top-search-btn" id="topSearchBtn" onclick="window.openSearchModal()">
+            <i class="fas fa-search"></i>
+        </div>
     </div>
-  </div>
 
-  <!-- SCREEN 2: SEARCH -->
-  <div class="screen" id="screen-search">
-    <div class="headerbar"><h2>Search Reels</h2></div>
-    <div class="screen-body" style="padding:16px;">
-      <div class="reelgrid" id="searchGrid"></div>
+    <!-- VIEW 1: Home Reels Feed -->
+    <section id="homeView" class="view-section active">
+        <div class="reels-container" id="reelsContainer"></div>
+    </section>
+
+    <!-- VIEW 2: Upload Video Form -->
+    <section id="uploadView" class="view-section">
+        <div class="profile-wrapper">
+            <h2 style="font-size: 20px; font-weight: 900; margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px;">নতুন ভিডিও আপলোড করুন</h2>
+            <div>
+                <div class="form-group">
+                    <label>ভিডিওর টাইটেল / ক্যাপশন *</label>
+                    <input type="text" id="upTitle" placeholder="দারুণ কিছু লিখুন...">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-folder-open"></i> গ্যালারি থেকে ভিডিও নির্বাচন করুন (Catbox Cloud API)</label>
+                    <input type="file" id="upVideoFile" accept="video/*">
+                </div>
+
+                <div class="form-group">
+                    <label>অথবা ডিরেক্ট ভিডিও লিংক (MP4 / YouTube / Direct Link)</label>
+                    <input type="text" id="upUrl" placeholder="https://example.com/video.mp4">
+                </div>
+                
+                <div class="form-group">
+                    <label>ওয়াচ ফুল ভিডিও লিংক (ঐচ্ছিক)</label>
+                    <input type="text" id="upWatchFullUrl" placeholder="https://example.com/full-video">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-image"></i> থাম্বনেইল কভার ফটো নির্বাচন করুন (ঐচ্ছিক)</label>
+                    <input type="file" id="upThumbFile" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label>থাম্বনেইল ইমেজ লিংক (খালি রাখলে অটো তৈরি হবে)</label>
+                    <input type="text" id="upThumb" placeholder="https://catbox.moe/cover.jpg">
+                </div>
+
+                <button class="btn-primary" id="btnSubmitVideo"><i class="fas fa-cloud-upload-alt"></i> পোস্ট করুন</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 3: Profile Page -->
+    <section id="profileView" class="view-section">
+        <div class="profile-wrapper">
+            <div class="profile-header">
+                <div class="profile-img-container">
+                    <img id="profImg" class="profile-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Profile">
+                    <div class="edit-pic-btn" id="profPicEditBtn" onclick="window.openProfilePicEditor()"><i class="fas fa-pencil-alt"></i></div>
+                </div>
+                <div class="profile-name-box">
+                    <div class="profile-name" id="profName">Creator</div>
+                    <i class="fas fa-pen edit-name-icon" id="profNameEditBtn" onclick="window.editProfileName()"></i>
+                </div>
+                <div class="profile-bio" id="profBio" onclick="window.editProfileBio()">বায়ো সেট করতে এখানে আলতো চাপুন...</div>
+                
+                <!-- Interactive Stats Counters -->
+                <div class="profile-stats">
+                    <div class="stat-item" onclick="window.viewRelations('followers')">
+                        <div class="stat-num" id="statFollowers">0</div>
+                        <div class="stat-label">ফলোয়ার্স</div>
+                    </div>
+                    <div class="stat-item" onclick="window.viewRelations('following')">
+                        <div class="stat-num" id="statFollowing">0</div>
+                        <div class="stat-label">ফলোয়িং</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" id="statLikes">0</div>
+                        <div class="stat-label">লাভ রিয়্যাক্ট</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" id="statViews">0</div>
+                        <div class="stat-label">মোট ভিউজ</div>
+                    </div>
+                </div>
+
+                <!-- 3 Social Buttons -->
+                <div class="social-links">
+                    <div class="social-btn web" id="linkWeb"><i class="fas fa-globe"></i></div>
+                    <div class="social-btn tg" id="linkTg"><i class="fab fa-telegram-plane"></i></div>
+                    <div class="social-btn wa" id="linkWa"><i class="fab fa-whatsapp"></i></div>
+                </div>
+            </div>
+
+            <!-- Profile Grid Tabs: Uploaded vs Saved -->
+            <div class="profile-tabs-bar">
+                <button class="profile-tab-btn active" id="tabUploadedReels" onclick="window.switchProfileSection('uploaded')">
+                    <i class="fas fa-video"></i> আমার ভিডিও
+                </button>
+                <button class="profile-tab-btn" id="tabSavedReels" onclick="window.switchProfileSection('saved')">
+                    <i class="fas fa-bookmark"></i> সেভ করা ভিডিও
+                </button>
+            </div>
+
+            <div class="video-grid" id="profileVideoGrid">
+                <!-- Dynamic Grid Items -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Original 3 Bottom Navigation Tabs -->
+    <div class="bottom-nav">
+        <div class="nav-tab active" data-target="home"><i class="fas fa-home"></i><span>হোম</span></div>
+        <div class="nav-tab" data-target="upload"><i class="fas fa-plus-circle"></i><span>আপলোড</span></div>
+        <div class="nav-tab" data-target="profile"><i class="fas fa-user-circle"></i><span>প্রোফাইল</span></div>
     </div>
-  </div>
 
-  <!-- SCREEN 3: UPLOAD VIDEO -->
-  <div class="screen" id="screen-upload">
-    <div class="headerbar">
-      <button class="backarrow" onclick="go('home')">✕</button>
-      <h2>Upload Reel</h2>
-      <div></div>
+    <!-- Search Overlay Modal -->
+    <div class="modal-overlay" id="searchModal">
+        <div class="modal-card">
+            <div style="position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; color: #888;" onclick="window.closeSearchModal()"><i class="fas fa-times"></i></div>
+            <h3 style="font-size: 16px; margin-bottom: 12px;"><i class="fas fa-search"></i> অনুসন্ধান করুন</h3>
+            <div style="margin-bottom: 15px;">
+                <input type="text" id="modalSearchInput" placeholder="ইউজারের নাম বা আইডি লিখুন..." onkeyup="window.handleSearchUser(event)" style="width:100%; padding:11px 14px; background:#121212; border:1px solid #333; border-radius:10px; color:#fff; font-size:13px; outline:none;">
+            </div>
+            <div id="searchResultsContainer"></div>
+        </div>
     </div>
-    <div class="screen-body" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
-      <button onclick="document.getElementById('videoFile').click()" style="padding:40px; border:2px dashed var(--border); background:var(--card); color:#fff; border-radius:16px; cursor:pointer;">
-        📹 কাস্টম ভিডিও সিলেক্ট করতে এখানে ক্লিক করুন
-      </button>
-      <input type="file" id="videoFile" accept="video/*" style="display:none;" onchange="handleFileSelected(this)">
-      <div id="fileStatus" style="font-size:12px; color:var(--pink);"></div>
-      <textarea id="captionInput" placeholder="ক্যাপশন লিখুন... #trending"></textarea>
-      <button class="postbtn" id="publishBtn" onclick="publishReelDirectly()" style="margin:0;">Publish Reel</button>
+
+    <!-- Followers / Following Directory Modal -->
+    <div class="modal-overlay" id="relationListModal">
+        <div class="modal-card">
+            <div style="position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; color: #888;" onclick="window.closeRelations()"><i class="fas fa-times"></i></div>
+            <h2 id="relationModalTitle" style="font-size: 18px; font-weight: 900; margin-bottom: 15px;">ফলোয়ার্স তালিকা</h2>
+            <div id="relationListContainer"></div>
+        </div>
     </div>
-  </div>
 
-  <!-- SCREEN 4: USER PROFILE -->
-  <div class="screen" id="screen-profile">
-    <div class="headerbar"><h2>Profile</h2></div>
-    <div class="screen-body">
-      <div class="profile-head" id="profileHeader"></div>
-      <div class="reelgrid" id="profilegrid"></div>
+    <!-- Threaded Comments Box with Replies & Comment Likes -->
+    <div class="comment-box" id="commentBox">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #222;">
+            <h3 style="font-size: 15px; font-weight: 800;">মন্তব্যসমূহ (Comments)</h3>
+            <i class="fas fa-times" id="closeCommentsBtn" style="cursor: pointer; font-size: 18px; color: #888;"></i>
+        </div>
+
+        <div id="commentList" class="comment-list"></div>
+
+        <!-- Reply Indicator Bar -->
+        <div class="comment-reply-indicator" id="replyIndicator">
+            <span id="replyIndicatorText">Replying to User...</span>
+            <i class="fas fa-times" style="cursor: pointer;" onclick="window.cancelReply()"></i>
+        </div>
+
+        <div style="display: flex; gap: 10px; padding-top: 10px; border-top: 1px solid #222;">
+            <input type="text" id="userComment" placeholder="মন্তব্য লিখুন..." style="flex: 1; padding: 10px 16px; border-radius: 20px; border: 1px solid #333; background: #121212; color: #fff; outline: none; font-size: 13px;">
+            <button id="postBtn" style="background: #ffffff; border: none; width: 42px; height: 42px; border-radius: 50%; color: #000; cursor: pointer;"><i class="fas fa-paper-plane"></i></button>
+        </div>
     </div>
-  </div>
 
-  <!-- BOTTOM NAVIGATION BAR (FIXED AT BOTTOM) -->
-  <div class="bottomnav">
-    <button class="navbtn active" id="nav-home" onclick="go('home')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-    </button>
-    <button class="navbtn" id="nav-search" onclick="go('search')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    </button>
-    <button class="navbtn" onclick="go('upload')">
-      <span class="plusWrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-    </button>
-    <button class="navbtn" id="nav-profile" onclick="go('profile')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-    </button>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-</div>
-
-<script>
-// 🟢 ১. সরাসরি টেলিগ্রাম ও ফায়ারবেস কানেকশন
-const BOT_TOKEN = "8938124825:AAHV1KaAFaNOumzf_yM_VnP8vpdSqj1c2zE";
-const CHANNEL_ID = "-1004469731978";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAEU01EEfyEK59ql50VH0e_YCJth5AceGU",
-  authDomain: "imo-free-diamond-41838.firebaseapp.com",
-  databaseURL: "https://imo-free-diamond-41838-default-rtdb.firebaseio.com",
-  projectId: "imo-free-diamond-41838",
-  storageBucket: "imo-free-diamond-41838.firebasestorage.app",
-  messagingSenderId: "694238607832",
-  appId: "1:694238607832:web:3267a00a32f6fa7b141aad"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-const tg = window.Telegram.WebApp;
-tg.ready(); tg.expand();
-
-let currentUser = {
-  id: tg.initDataUnsafe?.user?.id || 'guest_' + Date.now(),
-  name: tg.initDataUnsafe?.user?.first_name || 'Reelo Creator',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80'
-};
-
-let REELS = [];
-let selectedVideoFile = null;
-
-async function initApp() {
-  renderProfile();
-  loadFeedFromTelegramAndFirebase();
-}
-
-async function publishReelDirectly() {
-  if (!selectedVideoFile) return toast('ভিডিও ফাইল সিলেক্ট করুন!');
-
-  const caption = document.getElementById('captionInput').value.trim() || "New Reel!";
-  const btn = document.getElementById('publishBtn');
-
-  btn.disabled = true;
-  btn.textContent = 'টেলিগ্রাম চ্যানেলে আপলোড হচ্ছে...';
-
-  try {
-    const formData = new FormData();
-    formData.append('chat_id', CHANNEL_ID);
-    formData.append('video', selectedVideoFile);
-    formData.append('caption', `User: ${currentUser.name} | ${caption}`);
-
-    const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVideo`, {
-      method: 'POST',
-      body: formData
-    });
-    const tgData = await tgRes.json();
-
-    if (tgData.ok) {
-      const fileId = tgData.result.video.file_id;
-      const reelId = 'reel_' + Date.now();
-
-      await db.ref('reels/' + reelId).set({
-        reelId: reelId,
-        ownerId: currentUser.id,
-        ownerName: currentUser.name,
-        fileId: fileId,
-        caption: caption,
-        createdAt: Date.now()
-      });
-
-      toast('রিলস সফলভাবে আপলোড হয়েছে!');
-      document.getElementById('captionInput').value = '';
-      document.getElementById('fileStatus').textContent = '';
-      selectedVideoFile = null;
-      go('home');
-      loadFeedFromTelegramAndFirebase();
-    } else {
-      toast('Upload Failed: ' + (tgData.description || 'Unknown Error'));
-    }
-  } catch (e) {
-    console.error(e);
-    toast('আপলোড করতে সমস্যা হয়েছে!');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Publish Reel';
-  }
-}
-
-async function loadFeedFromTelegramAndFirebase() {
-  try {
-    const snapshot = await db.ref('reels').once('value');
-    const data = snapshot.val();
-
-    if (data) {
-      const reelsArray = Object.values(data);
-
-      const reelsWithUrl = await Promise.all(reelsArray.map(async (r) => {
-        try {
-          const fileRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${r.fileId}`);
-          const fileData = await fileRes.json();
-          if (fileData.ok) {
-            return {
-              ...r,
-              videoUrl: `https://api.telegram.org/file/bot${BOT_TOKEN}/${fileData.result.file_path}`,
-              id: r.reelId
-            };
-          }
-        } catch(e) {}
-        return null;
-      }));
-
-      REELS = reelsWithUrl.filter(r => r !== null).sort((a,b) => b.createdAt - a.createdAt);
-    } else {
-      REELS = [];
-    }
-    renderFeed();
-    renderProfileGrid();
-  } catch(e) {
-    console.error("Feed Error:", e);
-    renderFeed();
-  }
-}
-
-function renderFeed() {
-  const feed = document.getElementById('feed');
-  if (REELS.length === 0) {
-    feed.innerHTML = `<div style="text-align:center; padding-top:120px; color:var(--text-dim);">এখনও কোনো রিলস আপলোড হয়নি। প্রথম রিলসটি আপলোড করুন!</div>`;
-    return;
-  }
-
-  feed.innerHTML = REELS.map(r => `
-    <div class="reel">
-      <video class="bg-media" src="${r.videoUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
-      <div class="reel-bottom">
-        <div class="uname">${r.ownerName}</div>
-        <div class="caption">${r.caption}</div>
-      </div>
+    <!-- Profile Picture & Avatar Editor Modal -->
+    <div class="modal-overlay" id="editorModal">
+        <div class="modal-card">
+            <h3 id="editorTitle" style="font-size: 18px; margin-bottom: 15px;">প্রোফাইল পিকচার পরিবর্তন</h3>
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> গ্যালারি থেকে নতুন ছবি বেছে নিন (Catbox Upload)</label>
+                <input type="file" id="editorFileInput" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>অথবা ডিরেক্ট ছবি লিংক বসান (Image URL)</label>
+                <input type="text" id="editorInput" placeholder="https://catbox.moe/photo.jpg">
+            </div>
+            <button class="btn-primary" id="btnSaveEditor">সেভ করুন</button>
+            <button class="btn-primary" id="btnCancelEditor" style="background: #111111; color:#fff; border:1px solid #333; margin-top: 8px;">বাতিল</button>
+        </div>
     </div>
-  `).join('');
 
-  setupObserver();
-}
+    <!-- Firebase Engine -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-function setupObserver() {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const vid = entry.target.querySelector('video');
-      if(vid) {
-        if(entry.isIntersecting) vid.play().catch(()=>{});
-        else vid.pause();
-      }
-    });
-  }, { threshold: 0.6 });
+        const firebaseConfig = {
+            apiKey: "AIzaSyBNtJLXHfpPt9PKTQOvfyvc3nvhrE3mWr4",
+            authDomain: "test-f901f.firebaseapp.com",
+            databaseURL: "https://test-f901f-default-rtdb.firebaseio.com",
+            projectId: "test-f901f",
+            storageBucket: "test-f901f.firebasestorage.app",
+            messagingSenderId: "170937085052",
+            appId: "1:170937085052:web:cfc6e4a506425eff5d2df9"
+        };
 
-  document.querySelectorAll('.reel').forEach(r => observer.observe(r));
-}
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
 
-function handleFileSelected(input) {
-  if (input.files[0]) {
-    selectedVideoFile = input.files[0];
-    document.getElementById('fileStatus').textContent = `Selected: ${selectedVideoFile.name}`;
-  }
-}
+        // Core State
+        let liveVideoData = [];
+        let savedVideoIds = new Set();
+        let userLikedVideos = new Set();
+        let currentVideoId = "";
+        let currentParentCommentId = "";
+        let activeProfileSection = 'uploaded';
+        let currentViewingProfileId = "";
 
-function renderProfile() {
-  document.getElementById('profileHeader').innerHTML = `
-    <img class="avatar" src="${currentUser.avatar}">
-    <h3 style="margin-top:10px;">${currentUser.name}</h3>
-    <div class="stats">
-      <div><b>0</b><br><span style="font-size:11px;color:#888;">Followers</span></div>
-      <div><b>0</b><br><span style="font-size:11px;color:#888;">Likes</span></div>
-    </div>
-  `;
-}
+        // TELEGRAM AUTOMATIC INTEGRATION
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.expand(); tg.ready(); }
 
-function renderProfileGrid() {
-  const container = document.getElementById('profilegrid');
-  const searchContainer = document.getElementById('searchGrid');
+        const tgUser = tg?.initDataUnsafe?.user || {
+            id: localStorage.getItem('tg_uid_auto') || 'tg_' + Math.floor(Math.random() * 1000000),
+            first_name: 'Telegram User',
+            username: 'tg_user',
+            photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+        };
 
-  if (REELS.length === 0) {
-    container.innerHTML = `<div style="grid-column:span 3; text-align:center; padding:40px; color:var(--text-dim); font-size:13px;">No uploads yet.</div>`;
-    if(searchContainer) searchContainer.innerHTML = container.innerHTML;
-    return;
-  }
+        if (!localStorage.getItem('tg_uid_auto')) {
+            localStorage.setItem('tg_uid_auto', tgUser.id);
+        }
 
-  const gridHtml = REELS.map(r => `
-    <div class="cell" onclick="go('home')"><video src="${r.videoUrl}"></video></div>
-  `).join('');
+        const myCreatorId = String(tgUser.id);
+        currentViewingProfileId = myCreatorId;
 
-  container.innerHTML = gridHtml;
-  if(searchContainer) searchContainer.innerHTML = gridHtml;
-}
+        // Initialize Creator Profile in DB ONLY IF NOT EXISTS
+        const myProfileRef = ref(db, 'creators/' + myCreatorId);
+        onValue(myProfileRef, (snap) => {
+            if (!snap.exists()) {
+                set(myProfileRef, {
+                    id: myCreatorId,
+                    name: tgUser.first_name || "Telegram User",
+                    username: tgUser.username || "",
+                    bio: "Enjoy my contents! ✨",
+                    profilePic: tgUser.photo_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300",
+                    followers: 0,
+                    following: 0,
+                    socials: { web: "", telegram: "", whatsapp: "" }
+                });
+            }
+        }, { onlyOnce: true });
 
-function go(screenId) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
-  
-  document.getElementById('screen-' + screenId).classList.add('active');
-  const activeNav = document.getElementById('nav-' + screenId);
-  if(activeNav) activeNav.classList.add('active');
-}
+        function showAlert(msg) {
+            const toast = document.getElementById('alertToast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
 
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1800);
-}
+        function formatNumber(num) {
+            if(!num) return '0';
+            if(num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if(num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
 
-initApp();
-</script>
+        // Universal Media Rendering Engine (Supports Embeds, Youtube, and Direct MP4)
+        function getMediaMarkup(item) {
+            const url = item.videoUrl || '';
+            const posterAttr = item.thumb ? `poster="${item.thumb}"` : '';
+            
+            if (url.trim().startsWith('<iframe')) {
+                let processed = url.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"');
+                return processed;
+            }
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be') || url.includes('embed') || url.includes('player.')) {
+                let src = url;
+                if (url.includes('youtube.com/watch?v=')) {
+                    const videoId = url.split('v=')[1].split('&')[0];
+                    src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}`;
+                }
+                return `<iframe src="${src}" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            }
+
+            return `<video class="main-media" id="video-${item.id}" loop playsinline preload="metadata" ${posterAttr}><source src="${url}" type="video/mp4"></video>`;
+        }
+
+        // Navigation Manager (Hides Search Icon except on Home)
+        window.switchView = function(viewName, targetProfileId = null) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+            const searchBtn = document.getElementById('topSearchBtn');
+
+            if (viewName === 'home') {
+                document.getElementById('homeView').classList.add('active');
+                document.querySelector('.nav-tab[data-target="home"]').classList.add('active');
+                if (searchBtn) searchBtn.style.display = 'flex';
+            } else {
+                if (searchBtn) searchBtn.style.display = 'none';
+
+                if (viewName === 'upload') {
+                    document.getElementById('uploadView').classList.add('active');
+                    document.querySelector('.nav-tab[data-target="upload"]').classList.add('active');
+                } else if (viewName === 'profile') {
+                    document.getElementById('profileView').classList.add('active');
+                    document.querySelector('.nav-tab[data-target="profile"]').classList.add('active');
+                    currentViewingProfileId = targetProfileId || myCreatorId;
+                    renderProfileData(currentViewingProfileId);
+                }
+            }
+        };
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => window.switchView(tab.dataset.target));
+        });
+
+        // Search Modal Controls
+        window.openSearchModal = function() {
+            document.getElementById('searchModal').classList.add('active');
+            const input = document.getElementById('modalSearchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            document.getElementById('searchResultsContainer').innerHTML = '<p style="text-align:center; padding:20px; color:#666; font-size:12px;">ইউজারের নাম বা আইডি লিখে সার্চ করুন</p>';
+        };
+
+        window.closeSearchModal = function() {
+            document.getElementById('searchModal').classList.remove('active');
+        };
+
+        // Profile Section Switcher (Uploaded vs Saved Reels)
+        window.switchProfileSection = function(section) {
+            activeProfileSection = section;
+            document.getElementById('tabUploadedReels').classList.toggle('active', section === 'uploaded');
+            document.getElementById('tabSavedReels').classList.toggle('active', section === 'saved');
+            renderProfileGrid();
+        };
+
+        // Saved Reels Realtime Listener
+        onValue(ref(db, `savedReels/${myCreatorId}`), (snap) => {
+            savedVideoIds.clear();
+            snap.forEach(child => savedVideoIds.add(child.key));
+            if (activeProfileSection === 'saved') renderProfileGrid();
+        });
+
+        // Catbox Upload API
+        window.uploadToCatboxAPI = function(fileObj, progressCallback) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('reqtype', 'fileupload');
+                formData.append('fileToUpload', fileObj);
+
+                const xhr = new XMLHttpRequest();
+                const corsProxyUrl = 'https://corsproxy.io/?https://catbox.moe/user/api.php';
+                xhr.open('POST', corsProxyUrl, true);
+
+                if (progressCallback && xhr.upload) {
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            progressCallback(Math.round((e.loaded / e.total) * 100));
+                        }
+                    };
+                }
+
+                xhr.onload = () => {
+                    const resp = xhr.responseText.trim();
+                    if (xhr.status === 200 && resp.startsWith('http')) resolve(resp);
+                    else reject(new Error(resp || 'Catbox API Upload failed'));
+                };
+                xhr.onerror = () => reject(new Error('Catbox API connection error'));
+                xhr.send(formData);
+            });
+        };
+
+        // Submit Video Reel
+        document.getElementById('btnSubmitVideo').addEventListener('click', async () => {
+            const title = document.getElementById('upTitle').value.trim();
+            const videoFileInput = document.getElementById('upVideoFile').files[0];
+            const thumbFileInput = document.getElementById('upThumbFile').files[0];
+            let url = document.getElementById('upUrl').value.trim();
+            const watchFullUrl = document.getElementById('upWatchFullUrl').value.trim();
+            let thumb = document.getElementById('upThumb').value.trim();
+
+            if (!title) { showAlert("ভিডিওর ক্যাপশন লিখুন!"); return; }
+            if (!videoFileInput && !url) { showAlert("ভিডিও ফাইল বা লিংক দিন!"); return; }
+
+            try {
+                if (videoFileInput) {
+                    showAlert("Catbox-এ ভিডিও আপলোড হচ্ছে...");
+                    url = await window.uploadToCatboxAPI(videoFileInput, (pct) => showAlert(`আপলোড: ${pct}%`));
+                }
+                if (thumbFileInput) {
+                    thumb = await window.uploadToCatboxAPI(thumbFileInput, null);
+                }
+
+                onValue(ref(db, 'creators/' + myCreatorId + '/name'), async (nameSnap) => {
+                    const authorName = nameSnap.val() || tgUser.first_name || "Creator";
+                    const videoId = 'v_' + Date.now();
+
+                    const newVideo = {
+                        id: videoId,
+                        userId: myCreatorId,
+                        username: authorName,
+                        title: title,
+                        videoUrl: url,
+                        watchFullUrl: watchFullUrl,
+                        thumb: thumb || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400',
+                        views: 0,
+                        likes: 0,
+                        commentsCount: 0
+                    };
+
+                    set(ref(db, 'videoList/' + videoId), newVideo).then(() => {
+                        set(ref(db, 'videos/' + videoId), newVideo);
+                        showAlert("ভিডিওটি সফলভাবে পোস্ট করা হয়েছে!");
+                        document.getElementById('upTitle').value = '';
+                        document.getElementById('upUrl').value = '';
+                        window.switchView('profile');
+                    });
+                }, { onlyOnce: true });
+
+            } catch (err) {
+                showAlert(err.message || "Upload Failed");
+            }
+        });
+
+        // Toggle 1 Reaction (Unliked = WHITE #ffffff, Liked = PINK/RED #ff2b54)
+        window.toggleLikeVideo = function(videoId) {
+            const lRef = ref(db, 'videos/' + videoId + '/likes');
+            const lRefFeed = ref(db, 'videoList/' + videoId + '/likes');
+            const btn = document.getElementById('like-btn-' + videoId);
+
+            if (!userLikedVideos.has(videoId)) {
+                runTransaction(lRef, (curr) => (curr || 0) + 1);
+                runTransaction(lRefFeed, (curr) => (curr || 0) + 1);
+                userLikedVideos.add(videoId);
+                if (btn) btn.classList.add('liked');
+            } else {
+                runTransaction(lRef, (curr) => (curr > 0 ? curr - 1 : 0));
+                runTransaction(lRefFeed, (curr) => (curr > 0 ? curr - 1 : 0));
+                userLikedVideos.delete(videoId);
+                if (btn) btn.classList.remove('liked');
+            }
+        };
+
+        // Toggle Save Video Reel (Gold/Yellow Bookmark Color)
+        window.toggleSaveVideo = function(videoId) {
+            const saveRef = ref(db, `savedReels/${myCreatorId}/${videoId}`);
+            const btn = document.getElementById('save-btn-' + videoId);
+
+            if (savedVideoIds.has(videoId)) {
+                remove(saveRef).then(() => {
+                    savedVideoIds.delete(videoId);
+                    showAlert("ভিডিওটি সেভ থেকে সরানো হয়েছে!");
+                    if (btn) btn.classList.remove('saved');
+                });
+            } else {
+                set(saveRef, { savedAt: Date.now() }).then(() => {
+                    savedVideoIds.add(videoId);
+                    showAlert("ভিডিওটি সেভ করা হয়েছে!");
+                    if (btn) btn.classList.add('saved');
+                });
+            }
+        };
+
+        // Render Feed Reels
+        onValue(ref(db, 'videoList'), (snap) => {
+            liveVideoData = [];
+            snap.forEach(child => liveVideoData.push(child.val()));
+            renderHomeFeed(liveVideoData.reverse());
+        });
+
+        function renderHomeFeed(data) {
+            const container = document.getElementById('reelsContainer');
+            container.innerHTML = '';
+
+            data.forEach(item => {
+                const reel = document.createElement('div');
+                reel.className = 'reel-wrapper';
+                reel.id = `card-${item.id}`;
+
+                const isSaved = savedVideoIds.has(item.id);
+                const savedClass = isSaved ? 'saved' : '';
+                const isLiked = userLikedVideos.has(item.id);
+                const likedClass = isLiked ? 'liked' : '';
+
+                let followedCreators = JSON.parse(localStorage.getItem('followedCreators') || '[]');
+                const showFollowBadge = (item.userId !== myCreatorId && !followedCreators.includes(item.userId));
+                const followBadgeStyle = showFollowBadge ? 'display: flex;' : 'display: none;';
+
+                const watchFullBtnMarkup = item.watchFullUrl 
+                    ? `<a href="${item.watchFullUrl}" target="_blank" class="watch-full-btn"><i class="fas fa-play"></i> Watch Full Video</a>` 
+                    : '';
+
+                reel.innerHTML = `
+                    <div class="overlay-vignette"></div>
+                    <div class="play-overlay" id="play-${item.id}"><i class="fas fa-play-circle"></i></div>
+                    
+                    <div class="media-container">
+                         ${getMediaMarkup(item)}
+                         <div class="click-capture" id="capture-${item.id}"></div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="avatar-container">
+                            <div class="avatar-circle" onclick="window.switchView('profile', '${item.userId}')">
+                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" id="author-img-${item.id}" alt="Avatar">
+                            </div>
+                            <div class="follow-badge" id="follow-btn-${item.id}" style="${followBadgeStyle}" onclick="window.followUser('${item.userId}', '${item.id}')"><i class="fas fa-plus"></i></div>
+                        </div>
+                        <div class="action-item"><div class="icon-circle"><i class="fas fa-eye"></i></div><p id="view-${item.id}">0</p></div>
+                        
+                        <!-- 1 Reaction Heart Button (UNREACTED = STRICTLY WHITE) -->
+                        <div class="action-item ${likedClass}" id="like-btn-${item.id}" onclick="window.toggleLikeVideo('${item.id}')">
+                            <div class="icon-circle"><i class="fas fa-heart"></i></div>
+                            <p id="likes-${item.id}">0</p>
+                        </div>
+                        
+                        <div class="action-item" id="comment-trigger-${item.id}"><div class="icon-circle"><i class="fas fa-comment-dots"></i></div><p id="comm-${item.id}">0</p></div>
+                        
+                        <!-- Save Reel Gold/Yellow Button -->
+                        <div class="action-item ${savedClass}" id="save-btn-${item.id}" onclick="window.toggleSaveVideo('${item.id}')">
+                            <div class="icon-circle"><i class="fas fa-bookmark"></i></div>
+                            <p>Save</p>
+                        </div>
+                    </div>
+
+                    <div class="content-details">
+                        <h2 style="cursor:pointer;" onclick="window.switchView('profile', '${item.userId}')">${item.username || 'Creator'} <i class="fas fa-check-circle verified-tick"></i></h2>
+                        <p class="video-title">${item.title || ''}</p>
+                        ${watchFullBtnMarkup}
+                    </div>
+                `;
+
+                container.appendChild(reel);
+
+                // Fetch Realtime Profile Picture for Creator
+                if (item.userId) {
+                    onValue(ref(db, `creators/${item.userId}/profilePic`), (picSnap) => {
+                        const avatarUrl = picSnap.val();
+                        const targetImg = document.getElementById(`author-img-${item.id}`);
+                        if (avatarUrl && targetImg) targetImg.src = avatarUrl;
+                    });
+                }
+
+                const captureArea = document.getElementById(`capture-${item.id}`);
+                const videoEl = document.getElementById(`video-${item.id}`);
+                const playOverlay = document.getElementById(`play-${item.id}`);
+
+                captureArea.addEventListener('click', () => {
+                    if (videoEl && videoEl.tagName === 'VIDEO') {
+                        if (videoEl.paused) {
+                            videoEl.play();
+                            if(playOverlay) playOverlay.style.display = 'none';
+                            runTransaction(ref(db, 'videos/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                            runTransaction(ref(db, 'videoList/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                        } else {
+                            videoEl.pause();
+                            if(playOverlay) playOverlay.style.display = 'flex';
+                        }
+                    } else {
+                        runTransaction(ref(db, 'videos/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                        runTransaction(ref(db, 'videoList/' + item.id + '/views'), (curr) => (curr || 0) + 1);
+                    }
+                });
+
+                document.getElementById(`comment-trigger-${item.id}`).onclick = () => window.openComments(item.id);
+
+                onValue(ref(db, 'videos/' + item.id), (vSnap) => {
+                    const val = vSnap.val() || {};
+                    const vCount = document.getElementById(`view-${item.id}`);
+                    const lCount = document.getElementById(`likes-${item.id}`);
+                    const cCount = document.getElementById(`comm-${item.id}`);
+
+                    if (vCount) vCount.innerText = formatNumber(val.views || 0);
+                    if (lCount) lCount.innerText = formatNumber(val.likes || 0);
+                    if (cCount) cCount.innerText = formatNumber(val.commentsCount || 0);
+                });
+            });
+        }
+
+        // Follow User System
+        window.followUser = function(targetUserId, reelId) {
+            if (targetUserId === myCreatorId) {
+                showAlert("নিজের অ্যাকাউন্ট ফলো করা সম্ভব নয়!");
+                return;
+            }
+
+            let localFollowed = JSON.parse(localStorage.getItem('followedCreators') || '[]');
+            if (!localFollowed.includes(targetUserId)) {
+                localFollowed.push(targetUserId);
+                localStorage.setItem('followedCreators', JSON.stringify(localFollowed));
+            }
+
+            const badge = document.getElementById(`follow-btn-${reelId}`);
+            if (badge) badge.classList.add('followed');
+
+            onValue(ref(db, 'creators/' + myCreatorId), (mySnap) => {
+                const myData = mySnap.val() || {};
+                set(ref(db, `creatorFollowers/${targetUserId}/${myCreatorId}`), {
+                    id: myCreatorId,
+                    name: myData.name || tgUser.first_name,
+                    profilePic: myData.profilePic || tgUser.photo_url || ""
+                });
+            }, { onlyOnce: true });
+
+            onValue(ref(db, 'creators/' + targetUserId), (targetSnap) => {
+                const targetData = targetSnap.val() || {};
+                set(ref(db, `creatorFollowing/${myCreatorId}/${targetUserId}`), {
+                    id: targetUserId,
+                    name: targetData.name || "Creator",
+                    profilePic: targetData.profilePic || ""
+                });
+            }, { onlyOnce: true });
+
+            runTransaction(ref(db, `creators/${targetUserId}/followers`), (curr) => (curr || 0) + 1);
+            runTransaction(ref(db, `creators/${myCreatorId}/following`), (curr) => (curr || 0) + 1).then(() => {
+                showAlert("ফলো করা সফল হয়েছে!");
+            });
+        };
+
+        // Render Profile Data (Bio, Stats, Social Links)
+        function renderProfileData(userId) {
+            const isMe = (userId === myCreatorId);
+            document.getElementById('profPicEditBtn').style.display = isMe ? 'flex' : 'none';
+            document.getElementById('profNameEditBtn').style.display = isMe ? 'inline-block' : 'none';
+
+            onValue(ref(db, 'creators/' + userId), (snap) => {
+                const data = snap.val() || {};
+                document.getElementById('profName').innerText = data.name || "Creator";
+                document.getElementById('profBio').innerText = data.bio || (isMe ? "বায়ো সেট করতে এখানে আলতো চাপুন..." : "No bio specified");
+                if (data.profilePic) document.getElementById('profImg').src = data.profilePic;
+
+                document.getElementById('statFollowers').innerText = formatNumber(data.followers || 0);
+                document.getElementById('statFollowing').innerText = formatNumber(data.following || 0);
+
+                setupSocialBtn('linkWeb', data.socials?.web, isMe);
+                setupSocialBtn('linkTg', data.socials?.telegram, isMe);
+                setupSocialBtn('linkWa', data.socials?.whatsapp, isMe);
+            });
+
+            onValue(ref(db, 'videos'), (statsSnap) => {
+                const allStats = statsSnap.val() || {};
+                let accumulatedViews = 0;
+                let accumulatedLikes = 0;
+
+                const myVideos = liveVideoData.filter(v => v.userId === userId);
+                myVideos.forEach(v => {
+                    const stats = allStats[v.id] || { views: 0, likes: 0 };
+                    accumulatedViews += (stats.views || 0);
+                    accumulatedLikes += (stats.likes || 0);
+                });
+
+                document.getElementById('statViews').innerText = formatNumber(accumulatedViews);
+                document.getElementById('statLikes').innerText = formatNumber(accumulatedLikes);
+            });
+
+            renderProfileGrid();
+        }
+
+        // Render Profile Grid
+        function renderProfileGrid() {
+            const gridContainer = document.getElementById('profileVideoGrid');
+            gridContainer.innerHTML = '';
+
+            let listToRender = [];
+            if (activeProfileSection === 'uploaded') {
+                listToRender = liveVideoData.filter(v => v.userId === currentViewingProfileId);
+            } else {
+                listToRender = liveVideoData.filter(v => savedVideoIds.has(v.id));
+            }
+
+            if (listToRender.length === 0) {
+                gridContainer.innerHTML = `<p style="grid-column: span 3; text-align:center; padding:30px; font-size:12px; color:#555;">${activeProfileSection === 'uploaded' ? 'কোনো আপলোড করা ভিডিও নেই' : 'কোনো সেভ করা ভিডিও নেই'}</p>`;
+                return;
+            }
+
+            onValue(ref(db, 'videos'), (statsSnap) => {
+                const allStats = statsSnap.val() || {};
+                gridContainer.innerHTML = '';
+
+                listToRender.forEach(v => {
+                    const stats = allStats[v.id] || { views: v.views || 0 };
+                    const item = document.createElement('div');
+                    item.className = 'grid-item';
+                    
+                    const thumbUrl = v.thumb || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400";
+
+                    item.innerHTML = `
+                        <img src="${thumbUrl}" alt="Thumbnail">
+                        <div class="grid-views"><i class="fas fa-play"></i> ${formatNumber(stats.views || 0)}</div>
+                    `;
+                    
+                    item.addEventListener('click', () => {
+                        window.switchView('home');
+                        setTimeout(() => {
+                            const target = document.getElementById(`card-${v.id}`);
+                            if (target) target.scrollIntoView({ behavior: 'auto' });
+                        }, 200);
+                    });
+
+                    gridContainer.appendChild(item);
+                });
+            });
+        }
+
+        // Setup Social Buttons
+        function setupSocialBtn(btnId, url, isOwner) {
+            const btn = document.getElementById(btnId);
+            if (!url) btn.classList.add('setup');
+            else btn.classList.remove('setup');
+
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+
+            newBtn.addEventListener('click', () => {
+                if (isOwner) {
+                    let inputUrl = prompt("সোশ্যাল লিংক পেস্ট করুন:", url || "https://");
+                    if (inputUrl !== null) {
+                        const path = `creators/${myCreatorId}/socials/${btnId === 'linkWeb' ? 'web' : btnId === 'linkTg' ? 'telegram' : 'whatsapp'}`;
+                        set(ref(db, path), inputUrl.trim()).then(() => {
+                            showAlert("সোশ্যাল লিংক আপডেট করা হয়েছে!");
+                            renderProfileData(myCreatorId);
+                        });
+                    }
+                } else {
+                    if (url) window.open(url, '_blank');
+                    else showAlert("কোনো লিংক দেওয়া নেই!");
+                }
+            });
+        }
+
+        // Editable Profile Name
+        window.editProfileName = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            const currentName = document.getElementById('profName').innerText;
+            const newName = prompt("নতুন প্রোফাইল নাম লিখুন:", currentName);
+            if (newName && newName.trim()) {
+                set(ref(db, `creators/${myCreatorId}/name`), newName.trim()).then(() => {
+                    showAlert("নাম পরিবর্তন করা হয়েছে!");
+                    renderProfileData(myCreatorId);
+                });
+            }
+        };
+
+        // Editable Profile Bio
+        window.editProfileBio = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            const currentBio = document.getElementById('profBio').innerText;
+            const newBio = prompt("নতুন বায়ো লিখুন:", currentBio);
+            if (newBio !== null) {
+                set(ref(db, `creators/${myCreatorId}/bio`), newBio.trim()).then(() => {
+                    showAlert("বায়ো আপডেট করা হয়েছে!");
+                    renderProfileData(myCreatorId);
+                });
+            }
+        };
+
+        // Profile Picture Avatar Editor Modal
+        window.openProfilePicEditor = function() {
+            if (currentViewingProfileId !== myCreatorId) return;
+            document.getElementById('editorInput').value = '';
+            document.getElementById('editorFileInput').value = '';
+            document.getElementById('editorModal').classList.add('active');
+        };
+
+        document.getElementById('btnCancelEditor').onclick = () => {
+            document.getElementById('editorModal').classList.remove('active');
+        };
+
+        document.getElementById('btnSaveEditor').onclick = async () => {
+            const fileInput = document.getElementById('editorFileInput').files[0];
+            let urlVal = document.getElementById('editorInput').value.trim();
+
+            if (fileInput) {
+                try {
+                    showAlert("ছবি আপলোড করা হচ্ছে...");
+                    urlVal = await window.uploadToCatboxAPI(fileInput, null);
+                } catch(e) {
+                    showAlert("ছবি আপলোড ব্যর্থ হয়েছে!");
+                    return;
+                }
+            }
+
+            if (urlVal) {
+                set(ref(db, `creators/${myCreatorId}/profilePic`), urlVal).then(() => {
+                    showAlert("প্রোফাইল পিকচার আপডেট হয়েছে!");
+                    document.getElementById('editorModal').classList.remove('active');
+                    renderProfileData(myCreatorId);
+                });
+            } else {
+                showAlert("ছবি সিলেক্ট করুন বা লিংক দিন!");
+            }
+        };
+
+        // Search Bar Functionality
+        window.handleSearchUser = function(e) {
+            const query = e.target.value.trim().toLowerCase();
+            if ((e.key === 'Enter' || query.length > 0) && query) {
+                const container = document.getElementById('searchResultsContainer');
+                container.innerHTML = '';
+
+                onValue(ref(db, 'creators'), (snap) => {
+                    let found = false;
+                    snap.forEach(child => {
+                        const creator = child.val();
+                        if ((creator.name && creator.name.toLowerCase().includes(query)) || (creator.username && creator.username.toLowerCase().includes(query)) || child.key.includes(query)) {
+                            found = true;
+                            const creatorReels = liveVideoData.filter(v => v.userId === child.key).slice(0, 3);
+                            
+                            let reelsGridHtml = '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:8px;">';
+                            creatorReels.forEach(r => {
+                                reelsGridHtml += `<div class="grid-item" style="height:110px;" onclick="window.closeSearchModal(); window.switchView('home');"><img src="${r.thumb || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200'}"></div>`;
+                            });
+                            reelsGridHtml += '</div>';
+
+                            container.innerHTML += `
+                                <div class="search-results-box">
+                                    <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="window.closeSearchModal(); window.switchView('profile', '${child.key}');">
+                                        <img src="${creator.profilePic || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}" style="width:40px; height:40px; border-radius:50%; border:1px solid #fff;">
+                                        <div>
+                                            <div style="font-weight:800; color:#fff;">${creator.name || 'Creator'}</div>
+                                            <div style="font-size:10px; color:#888;">ID: ${child.key}</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size:11px; color:#aaa; margin-top:8px;">আপলোড করা রিল সিরিজ:</div>
+                                    ${reelsGridHtml}
+                                </div>
+                            `;
+                        }
+                    });
+
+                    if (!found) {
+                        container.innerHTML = `<p style="text-align:center; padding:20px; color:#777;">কোনো ইউজার খুঁজে পাওয়া যায়নি</p>`;
+                    }
+                }, { onlyOnce: true });
+            }
+        };
+
+        // Followers / Following List Directory
+        window.viewRelations = function(type) {
+            const listContainer = document.getElementById('relationListContainer');
+            listContainer.innerHTML = '';
+            document.getElementById('relationModalTitle').innerText = type === 'followers' ? "ফলোয়ার্স তালিকা" : "ফলোয়িং তালিকা";
+
+            const path = type === 'followers' ? `creatorFollowers/${currentViewingProfileId}` : `creatorFollowing/${currentViewingProfileId}`;
+            onValue(ref(db, path), (snap) => {
+                if (!snap.exists()) {
+                    listContainer.innerHTML = `<p style="text-align:center; padding:20px; color:#555;">কোনো রেকর্ড নেই</p>`;
+                    return;
+                }
+                snap.forEach(child => {
+                    const record = child.val();
+                    listContainer.innerHTML += `
+                        <div class="relation-item" onclick="window.closeRelations(); window.switchView('profile', '${record.id}')">
+                            <img class="relation-avatar" src="${record.profilePic || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}">
+                            <div>
+                                <div class="relation-name">${record.name || 'User'}</div>
+                                <div class="relation-id">ID: ${record.id}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }, { onlyOnce: true });
+
+            document.getElementById('relationListModal').classList.add('active');
+        };
+
+        window.closeRelations = () => document.getElementById('relationListModal').classList.remove('active');
+
+        // THREADED COMMENTS SYSTEM (WITH REPLIES AND COMMENT LIKES)
+        window.openComments = (id) => {
+            currentVideoId = id;
+            window.cancelReply();
+            document.getElementById('commentBox').classList.add('active');
+            
+            onValue(ref(db, 'comments/' + id), (snap) => {
+                const list = document.getElementById('commentList');
+                list.innerHTML = '';
+                
+                const comments = [];
+                snap.forEach(c => {
+                    comments.push({ key: c.key, ...c.val() });
+                });
+
+                const parents = comments.filter(c => !c.parentId);
+                const replies = comments.filter(c => c.parentId);
+
+                if (parents.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:#666; padding:20px; font-size:12px;">কোনো মন্তব্য নেই। প্রথম মন্তব্য করুন!</p>';
+                    return;
+                }
+
+                parents.forEach(p => {
+                    const localLiked = localStorage.getItem('comment_liked_' + p.key) === 'true';
+                    const activeClass = localLiked ? 'liked' : '';
+                    
+                    list.innerHTML += `
+                        <div class="comment-item" id="comment-${p.key}">
+                            <div class="comment-meta">
+                                <span>${p.author || 'User'}</span>
+                            </div>
+                            <div class="comment-text">${p.text}</div>
+                            <div class="comment-actions">
+                                <span class="comment-action-btn ${activeClass}" id="comment-like-${p.key}" onclick="window.likeComment('${p.key}')"><i class="fas fa-heart"></i> ${p.likes || 0}</span>
+                                <span class="comment-action-btn" onclick="window.setReplyTarget('${p.key}', '${p.author || 'User'}')"><i class="fas fa-reply"></i> Reply</span>
+                            </div>
+                        </div>
+                    `;
+
+                    const currentReplies = replies.filter(r => r.parentId === p.key);
+                    currentReplies.forEach(r => {
+                        const localChildLiked = localStorage.getItem('comment_liked_' + r.key) === 'true';
+                        const activeChildClass = localChildLiked ? 'liked' : '';
+                        
+                        list.innerHTML += `
+                            <div class="comment-item reply-item" id="comment-${r.key}">
+                                <div class="comment-meta">
+                                    <span>${r.author || 'User'}</span>
+                                    <span class="reply-to-tag">reply to @${p.author || 'User'}</span>
+                                </div>
+                                <div class="comment-text">${r.text}</div>
+                                <div class="comment-actions">
+                                    <span class="comment-action-btn ${activeChildClass}" id="comment-like-${r.key}" onclick="window.likeComment('${r.key}')"><i class="fas fa-heart"></i> ${r.likes || 0}</span>
+                                    <span class="comment-action-btn" onclick="window.setReplyTarget('${p.key}', '${r.author || 'User'}')"><i class="fas fa-reply"></i> Reply</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+            });
+        };
+
+        window.setReplyTarget = (commentId, authorName) => {
+            currentParentCommentId = commentId;
+            const indicator = document.getElementById('replyIndicator');
+            const label = document.getElementById('replyIndicatorText');
+            label.innerText = `@${authorName}-কে রিপ্লাই দেওয়া হচ্ছে...`;
+            indicator.style.display = 'flex';
+            document.getElementById('userComment').focus();
+        };
+
+        window.cancelReply = () => {
+            currentParentCommentId = "";
+            document.getElementById('replyIndicator').style.display = 'none';
+        };
+
+        window.likeComment = (commentId) => {
+            const path = `comments/${currentVideoId}/${commentId}/likes`;
+            const isLiked = localStorage.getItem('comment_liked_' + commentId) === 'true';
+
+            if (!isLiked) {
+                runTransaction(ref(db, path), (curr) => (curr || 0) + 1).then(() => {
+                    localStorage.setItem('comment_liked_' + commentId, 'true');
+                });
+            } else {
+                runTransaction(ref(db, path), (curr) => (curr > 0 ? curr - 1 : 0)).then(() => {
+                    localStorage.removeItem('comment_liked_' + commentId);
+                });
+            }
+        };
+
+        document.getElementById('closeCommentsBtn').onclick = () => document.getElementById('commentBox').classList.remove('active');
+        
+        document.getElementById('postBtn').onclick = () => {
+            const input = document.getElementById('userComment');
+            const text = input.value.trim();
+            if (text && currentVideoId) {
+                onValue(ref(db, 'creators/' + myCreatorId + '/name'), (snap) => {
+                    const authorName = snap.val() || tgUser.first_name || "User";
+                    
+                    const commentPayload = {
+                        text: text,
+                        author: authorName,
+                        timestamp: Date.now(),
+                        likes: 0
+                    };
+
+                    if (currentParentCommentId) {
+                        commentPayload.parentId = currentParentCommentId;
+                    }
+
+                    push(ref(db, 'comments/' + currentVideoId), commentPayload).then(() => {
+                        runTransaction(ref(db, 'videos/' + currentVideoId + '/commentsCount'), (curr) => (curr || 0) + 1);
+                        runTransaction(ref(db, 'videoList/' + currentVideoId + '/commentsCount'), (curr) => (curr || 0) + 1);
+                        input.value = '';
+                        window.cancelReply();
+                    });
+                }, { onlyOnce: true });
+            }
+        };
+    </script>
 </body>
 </html>
